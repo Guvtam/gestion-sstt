@@ -6,7 +6,7 @@ class ContratistaForm(forms.ModelForm):
     class Meta:
         model = Contratista
         fields = ["nombre", "nombre_empresa", "rut", "fono", "correo", "correo_alternativo", "ciudad", "banco", "tipo_cuenta", "numero_cuenta", "categoria", "nombre_softguard", "activo"]
-        widgets = {"numero_cuenta": forms.PasswordInput(render_value=True, attrs={"autocomplete": "off"})}
+        widgets = {"numero_cuenta": forms.TextInput(attrs={"autocomplete": "off"})}
 
     def clean_rut(self):
         rut = re.sub(r"[^0-9Kk]", "", self.cleaned_data.get("rut") or "").upper()
