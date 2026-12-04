@@ -108,15 +108,16 @@ def informe_periodos_pdf(request):
     if disponibles!=set(ids):raise PermissionDenied('Algún período no tiene facturación disponible para tu perfil.')
     if items.count()>10000:return HttpResponseBadRequest('Selecciona menos períodos: máximo 10.000 ODT por informe.', content_type='text/plain; charset=utf-8')
     grupos={};detalle=[]
-    for item in items.select_related('facturacion__periodo','odt').order_by('facturacion__periodo__fecha_desde','facturacion__contratista','odt__numero'):
+    for item in items.select_related('facturacion__periodo','facturacion__facturacion_origen','odt').order_by('facturacion__periodo__fecha_desde','facturacion__contratista','odt__numero'):
         f=item.facturacion;p=f.periodo;etiqueta=f'{p.fecha_desde:%d/%m/%Y} al {p.fecha_hasta:%d/%m/%Y}'
         if p.pk not in grupos:grupos[p.pk]=[etiqueta,0,Decimal(0)]
         grupos[p.pk][1]+=1;grupos[p.pk][2]+=item.monto_facturado
-        detalle.append([etiqueta,f.contratista,f.numero_requisicion,item.odt.numero,item.servicio_facturado,moneda(item.monto_facturado)])
+        detalle.append([etiqueta,f.contratista,f.numero_requisicion,item.odt.numero,item.servicio_facturado,moneda(item.monto_facturado),
+            (f"Complemento del registro {f.facturacion_origen_id}" if f.facturacion_origen_id else "Original"), f.motivo_complemento])
     total=sum((g[2] for g in grupos.values()),Decimal(0))
     resumen=[[g[0],g[1],moneda(g[2])] for g in grupos.values()]+[['Total',len(detalle),moneda(total)]]
     return pdf_reporte('Informe de períodos facturados',[
         ('Resumen por período',['Período','ODT facturadas','Monto facturado'],resumen),
-        ('Detalle histórico',['Período','Contratista facturado','Requisición','ODT','Servicio facturado','Monto facturado'],detalle)],
+        ('Detalle histórico',['Período','Contratista facturado','Requisición','ODT','Servicio facturado','Monto facturado','Tipo de registro','Motivo'],detalle)],
         'Selección explícita de períodos. Servicios e importes de la instantánea facturada; no se recalculan con valores actuales.',
         'Periodos_facturados.pdf')

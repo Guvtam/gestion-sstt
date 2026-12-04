@@ -64,6 +64,11 @@ def historial_instalacion(request):
                 f.puede_editar_requisicion = True
             except PermissionDenied:
                 f.puede_editar_requisicion = False
+        from django.utils import timezone
+        for f in facturas_periodo:
+            f.puede_complementar = (not f.facturacion_origen_id and f.cantidad_odt > 0
+                                   and periodo.fecha_hasta < timezone.localdate()
+                                   and f.puede_editar_requisicion)
         if factura_id:
             if not factura_id.isascii() or not factura_id.isdigit() or len(factura_id)>10:
                 from django.http import Http404

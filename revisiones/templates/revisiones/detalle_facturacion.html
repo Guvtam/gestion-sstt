@@ -25,6 +25,14 @@
             </div>
         </div>
 
+        {% if puede_complementar %}<p><a class="hist-link" href="{% url 'facturacion_complementaria' facturacion.pk %}">Agregar complemento</a></p>{% endif %}
+        {% if facturacion.facturacion_origen_id %}
+        <section class="hist-panel"><h3>Facturación complementaria</h3>
+        <p>Regulariza el registro <a href="{% url 'detalle_facturacion' facturacion.facturacion_origen_id %}">{{ facturacion.facturacion_origen_id }}</a> · Requisición original: {{ facturacion.facturacion_origen.numero_requisicion|default:'Pendiente' }}</p>
+        <p><strong>Motivo:</strong> {{ facturacion.motivo_complemento|linebreaksbr }}</p>
+        <p>Registrado por {{ facturacion.creado_por|default:'Usuario no disponible' }} el {{ facturacion.creado_en|date:'d/m/Y H:i' }}. Las fechas de las ODT son sus fechas reales.</p></section>
+        {% endif %}
+        {% if complementos %}<section class="hist-panel"><h3>Complementos registrados</h3>{% for c in complementos %}<p><a href="{% url 'detalle_facturacion' c.pk %}">Registro {{ c.pk }} · Requisición {{ c.numero_requisicion }}</a> · {{ c.creado_en|date:'d/m/Y H:i' }}</p>{% endfor %}</section>{% endif %}
         <!-- PANEL PRINCIPAL -->
         <section class="hist-panel">
 

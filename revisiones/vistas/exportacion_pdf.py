@@ -73,12 +73,23 @@ def exportar_aprobados_pdf(request):
         grupos = OrderedDict()
         requisiciones = {}
         nombres = {}
+        complementos = {}
 
         for item in items:
 
             nombre = item.facturacion.contratista
             clave = str(item.facturacion_id)
             nombres[clave] = nombre
+            factura = item.facturacion
+            if getattr(factura, "facturacion_origen_id", None):
+                from django.utils import timezone
+                complementos[clave] = {
+                    "origen": factura.facturacion_origen_id,
+                    "requisicion": factura.facturacion_origen.numero_requisicion,
+                    "motivo": factura.motivo_complemento,
+                    "usuario": str(factura.creado_por or "Usuario no disponible"),
+                    "fecha": timezone.localtime(factura.creado_en).strftime("%d/%m/%Y %H:%M"),
+                }
 
             if clave not in grupos:
                 grupos[clave] = []
@@ -107,6 +118,7 @@ def exportar_aprobados_pdf(request):
                 grupos, requisiciones, desde, hasta, nombres=nombres,
                 incluir_bancarios=True,
                 generar_pdf=generar_pdf_contratista, resolver_contratista=datos_contratista_pdf,
+                **({"complementos": complementos} if complementos else {}),
             )
 
         except Exception as error:

@@ -23,7 +23,7 @@ from .cuentas_utils import normalizar_codigo_cuenta, cargar_catalogo_cuentas, ti
 def detalle_facturacion(request, facturacion_id):
 
     facturacion = get_object_or_404(
-        FacturacionContratista.objects.select_related("periodo"),
+        FacturacionContratista.objects.select_related("periodo", "facturacion_origen", "creado_por"),
         pk=facturacion_id,
     )
 
@@ -60,11 +60,26 @@ def detalle_facturacion(request, facturacion_id):
     renovacion = resumen["categorias"]["renovacion"]
     preventivo = resumen["categorias"]["preventivo"]
 
+    from .acceso_instalacion import exigir_factura_completa
+    from django.core.exceptions import PermissionDenied
+    from django.utils import timezone
+    puede_complementar = (not facturacion.facturacion_origen_id and bool(items)
+                          and facturacion.periodo.fecha_hasta < timezone.localdate())
+    try:
+        exigir_factura_completa(request.user, facturacion)
+    except PermissionDenied:
+        puede_complementar = False
+    complementos = facturacion.complementos.order_by("creado_en", "pk")
+    if pagos_instalacion(request.user):
+        complementos = complementos.filter(items__in=limitar_pagos(
+            request.user, FacturacionODT.objects.all(), historico=True)).distinct()
     return render(
         request,
         "revisiones/detalle_facturacion.html",
         {
             "facturacion": facturacion,
+            "puede_complementar": puede_complementar,
+            "complementos": complementos,
             "items": items,
             "cantidad": len(items),
             "monto_total": resumen["total"],
