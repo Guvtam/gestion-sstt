@@ -2,17 +2,19 @@
 
 ## Uso
 
-En **Facturación → período ya terminado → contratista → Agregar complemento**, indica los números de ODT posteriores (máximo 100), el motivo y una nueva requisición. Previsualiza sus fechas reales, servicios efectivos y montos; después confirma. También se accede desde el detalle de una facturación original.
+En **Facturación → período ya terminado → contratista → Agregar complemento**, indica los números de ODT creadas o finalizadas después del período (máximo 100), el motivo y una nueva requisición. Previsualiza sus fechas reales, servicios efectivos y montos; después confirma. También se accede desde el detalle de una facturación original.
 
 Ejemplo: la requisición 4830 del 21/10/2026 al 20/11/2026 conserva sus ODT y montos. Una ODT finalizada el 25/11/2026 por una diferencia se registra con otra requisición como complemento de esa facturación, dentro del período anterior. Su fecha de finalización no cambia. Puede haber varios complementos independientes de la misma original.
 
-Requisitos: período terminado, facturación original existente con ODT, mismo contratista, ODT finalizadas después de ese período, aprobación efectiva según reglas vigentes, sin facturación previa y dentro del alcance del usuario. Una selección con alguna ODT inválida se rechaza completa. Una cabecera vacía o un complemento no pueden utilizarse como origen.
+Requisitos: período terminado, facturación original existente con ODT, mismo contratista, ODT con creación o finalización posterior a ese período y una fecha de finalización registrada, aprobación efectiva según reglas vigentes, sin facturación previa y dentro del alcance del usuario. Una selección con alguna ODT inválida se rechaza completa. Una cabecera vacía o un complemento no pueden utilizarse como origen.
 
-La vista previa firmada vincula usuario, origen, instantánea original, ODT, fechas, servicios, montos, motivo y nueva requisición. Caduca a los 30 minutos (configurable con el plazo de confirmación existente). Cada confirmación vuelve a validar y guarda cabecera, items e historial de requisición en una sola transacción. El OneToOne de FacturacionODT sigue impidiendo facturar una ODT dos veces, incluso en su período de finalización o tras reenviar el formulario. Los montos facturados se congelan como en la facturación normal.
+La vista previa firmada vincula usuario, origen, instantánea original, ODT, fechas de creación y finalización, servicios, montos, motivo y nueva requisición. Caduca a los 30 minutos (configurable con el plazo de confirmación existente). Cada confirmación vuelve a validar y guarda cabecera, items e historial de requisición en una sola transacción. El OneToOne de FacturacionODT sigue impidiendo facturar una ODT dos veces, incluso en su período de finalización o tras reenviar el formulario. Los montos facturados se congelan como en la facturación normal.
 
 El historial y detalle identifican el origen, motivo, usuario y fecha de registro del complemento. La exportación por requisición incluye esa referencia y el informe de períodos indica tipo de registro y motivo. Los totales del historial incluyen el complemento una sola vez. La bandeja y sus filtros siguen utilizando las fechas reales de finalización: no se trasladan artificialmente ODT entre períodos.
 
 Se conserva el permiso de exportación y su autorización operativa. Yasna mantiene exclusivamente Mantenimiento nueva instalación genérico, sin Cruzverde; la factura de origen debe estar completamente dentro de su alcance. No se modifican SoftGuard, fechas reales, facturas originales ni el flujo normal 21–20. Los períodos con complementos vinculados no pueden eliminarse desde la acción existente de eliminación de períodos, para preservar trazabilidad.
+
+Una ODT creada el 03/12/2026 con finalización 20/11/2026 puede complementar el período 21/10–20/11 porque fue creada después del cierre. No se cambia ninguna fecha. El aviso de revisión de fechas de la bandeja permanece como información independiente. Si no tiene fecha de creación, se admite si su finalización es posterior. Si ambas fechas pertenecen al período original o son anteriores, se conserva el flujo normal de facturación. Una ODT sin fecha de finalización sigue bloqueada. Al actualizar esta corrección se debe volver a previsualizar (firma v2); no requiere una migración nueva.
 
 ## Probar primero en la Raspberry
 

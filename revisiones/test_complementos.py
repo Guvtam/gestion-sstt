@@ -295,6 +295,41 @@ class ComplementosTests(TestCase):
             r=self.client.get(reverse('historial_facturacion'),{'periodo':self.periodo.pk})
             self.assertNotContains(r,'Agregar complemento')
 
+    def test_odt_creada_fuera_y_finalizada_dentro_del_periodo_se_admite(self):
+        creacion=timezone.make_aware(datetime(2026,12,3,10,46))
+        finalizacion=timezone.make_aware(datetime(2026,11,20,10,47))
+        ODT.objects.filter(pk=self.nueva.pk).update(fecha_creacion=creacion,fecha_finalizacion=finalizacion)
+        vista=self.preview()
+        c=self.guardar(vista)
+        self.assertEqual(c.periodo_id,self.periodo.pk)
+        self.assertEqual(c.items.get().odt_id,self.nueva.pk)
+        self.nueva.refresh_from_db()
+        self.assertEqual((self.nueva.fecha_creacion,self.nueva.fecha_finalizacion),(creacion,finalizacion))
+        self.assertEqual(self.origen.items.count(),1)
+        self.assertEqual(self.origen.items.get().monto_facturado,250000)
+        with self.assertRaises(FacturacionInvalida):self.preview(requisicion='4901')
+
+    def test_creacion_posterior_no_exime_finalizacion_registrada(self):
+        ODT.objects.filter(pk=self.nueva.pk).update(fecha_creacion=timezone.make_aware(datetime(2026,12,3)),fecha_finalizacion=None)
+        with self.assertRaises(FacturacionInvalida):self.preview()
+
+    def test_creacion_limite_de_dia_y_firma_obsoleta(self):
+        final=timezone.make_aware(datetime(2026,11,20,10))
+        ODT.objects.filter(pk=self.nueva.pk).update(fecha_creacion=timezone.make_aware(datetime(2026,11,20,23,59)),fecha_finalizacion=final)
+        with self.assertRaises(FacturacionInvalida):self.preview()
+        ODT.objects.filter(pk=self.nueva.pk).update(fecha_creacion=timezone.make_aware(datetime(2026,11,21,0,0)))
+        vista=self.preview()
+        ODT.objects.filter(pk=self.nueva.pk).update(fecha_creacion=timezone.make_aware(datetime(2026,12,3)))
+        with self.assertRaises(FacturacionInvalida):self.guardar(vista)
+        self.assertEqual(FacturacionContratista.objects.count(),1)
+
+    def test_http_previsualiza_creacion_real_y_finalizacion_del_periodo(self):
+        ODT.objects.filter(pk=self.nueva.pk).update(fecha_creacion=timezone.make_aware(datetime(2026,12,3,10,46)),fecha_finalizacion=timezone.make_aware(datetime(2026,11,20,10,47)))
+        r=self.client.post(self.url,{'accion':'previsualizar','odts':'2','motivo':'Ajuste posterior','requisicion':'4900'})
+        self.assertContains(r,'03/12/2026 10:46')
+        self.assertContains(r,'20/11/2026 10:47')
+        self.assertContains(r,'Confirmar y guardar complemento')
+
 
 from django.test import TransactionTestCase
 from django.db import connection
