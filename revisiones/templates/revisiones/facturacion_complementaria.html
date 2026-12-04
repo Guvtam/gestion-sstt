@@ -8,7 +8,7 @@
 <div class="fact-top"><div><h2>Agregar complemento</h2><p class="fact-sub">Una nueva requisición para regularizar una facturación anterior.</p></div></div>
 <section class="fact-panel"><h3>{{ origen.contratista }}</h3>
 <p>Período a regularizar: <strong>{{ origen.periodo }}</strong> · Requisición original: <strong>{{ origen.numero_requisicion|default:'Pendiente' }}</strong> · Registro {{ origen.pk }}</p>
-<p>Incluye únicamente ODT finalizadas después del {{ origen.periodo.fecha_hasta|date:'d/m/Y' }}, aprobadas y sin facturar, del mismo contratista. Se conservan sus fechas reales y la facturación original.</p>
+<p>Incluye ODT creadas o finalizadas después del {{ origen.periodo.fecha_hasta|date:'d/m/Y' }}, del mismo contratista, finalizadas, aprobadas y sin facturar. Una ODT creada después puede conservar una finalización dentro del período original. Se conservan sus fechas reales y la facturación original.</p>
 <a class="hist-link" href="{% url 'detalle_facturacion' origen.pk %}">Ver facturación original</a></section>
 <section class="fact-panel"><form method="post">{% csrf_token %}
 {{ form.non_field_errors }}
@@ -16,8 +16,8 @@
 <button class="fact-primary" type="submit" name="accion" value="previsualizar">Previsualizar complemento</button>
 {% if vista %}
 <h3>Revisa antes de confirmar · {{ filas|length }} ODT · ${{ vista.monto|clp }}</h3>
-<div class="fact-table-wrap"><table class="fact-table"><thead><tr><th>ODT</th><th>Fecha de finalización real</th><th>Cuenta</th><th>Servicio</th><th>Monto</th></tr></thead><tbody>
-{% for fila in filas %}<tr><td>{{ fila.odt.numero }}</td><td>{{ fila.odt.fecha_finalizacion|date:'d/m/Y H:i' }}</td><td>{{ fila.odt.cuenta_completa }}</td><td>{{ fila.servicio }}</td><td>${{ fila.monto|clp }}</td></tr>{% endfor %}
+<div class="fact-table-wrap"><table class="fact-table"><thead><tr><th>ODT</th><th>Fecha de creación real</th><th>Fecha de finalización real</th><th>Cuenta</th><th>Servicio</th><th>Monto</th></tr></thead><tbody>
+{% for fila in filas %}<tr><td>{{ fila.odt.numero }}</td><td>{{ fila.odt.fecha_creacion|date:'d/m/Y H:i'|default:'—' }}</td><td>{{ fila.odt.fecha_finalizacion|date:'d/m/Y H:i' }}</td><td>{{ fila.odt.cuenta_completa }}</td><td>{{ fila.servicio }}</td><td>${{ fila.monto|clp }}</td></tr>{% endfor %}
 </tbody></table></div>
 <p>Se registrará una facturación complementaria en el período <strong>{{ origen.periodo }}</strong>. Estas ODT quedarán excluidas de futuras facturaciones, incluido su período de finalización.</p>
 <input type="hidden" name="confirmacion" value="{{ vista.confirmacion }}">

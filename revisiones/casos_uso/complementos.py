@@ -5,6 +5,7 @@ import re
 from django.conf import settings
 from django.core import signing
 from django.db import IntegrityError, OperationalError, transaction
+from django.db.models import Q
 from django.utils import timezone
 
 from .autorizacion import exigir_permiso_operativo
@@ -16,7 +17,7 @@ from ..dominio.servicios import servicio_efectivo
 from ..facturacion_models import FacturacionContratista, FacturacionODT, PeriodoFacturacion
 from ..models import ODT
 
-SALT = "sstt.complemento-facturacion.v1"
+SALT = "sstt.complemento-facturacion.v2"
 
 
 def leer_numeros(valor):
@@ -68,27 +69,31 @@ def _revisar(usuario, origen_id, texto_odts, motivo, requisicion, *, bloquear=Fa
     consulta = limitar_pagos(usuario, ODT.objects.filter(
         numero__in=numeros, contratista=origen.contratista,
         estado_softguard__iexact="Finalizado",
-        fecha_finalizacion__date__gt=origen.periodo.fecha_hasta,
+        fecha_finalizacion__isnull=False,
         item_facturacion__isnull=True,
-    ).filter(condicion_aprobada()))
+    ).filter(condicion_aprobada()).filter(
+        Q(fecha_creacion__date__gt=origen.periodo.fecha_hasta)
+        | Q(fecha_finalizacion__date__gt=origen.periodo.fecha_hasta)
+    ))
     if bloquear:
         consulta = consulta.select_for_update(of=("self",))
-    odts = list(consulta.only(*CAMPOS).order_by("numero"))
+    odts = list(consulta.only(*CAMPOS, "fecha_creacion").order_by("numero"))
     if {o.numero for o in odts} != set(numeros):
         raise FacturacionInvalida(
             "Todas las ODT deben existir, pertenecer al mismo contratista, estar finalizadas y aprobadas, "
-            "tener finalización posterior al período de origen y no estar facturadas. "
+            "tener fecha de creación o de finalización posterior al período de origen, una fecha de finalización registrada y no estar facturadas. "
             "También deben estar autorizadas para tu perfil. No se guardó ninguna ODT.")
     huella, _, _ = _huella_y_resumen(odts)
     # Atar la firma al registro y la instantánea original, sin recalcular sus montos.
     instantanea = [[i.odt_id, i.servicio_facturado, str(i.monto_facturado)]
                   for i in origen.items.order_by("pk")]
     contexto = {
-        "version": 1, "usuario": str(usuario.pk), "origen": origen.pk,
+        "version": 2, "usuario": str(usuario.pk), "origen": origen.pk,
         "periodo": origen.periodo_id, "desde": origen.periodo.fecha_desde.isoformat(),
         "hasta": origen.periodo.fecha_hasta.isoformat(), "contratista": origen.contratista,
         "requisicion_origen": origen.numero_requisicion, "instantanea": instantanea,
         "numeros": list(numeros), "huella": huella, "motivo": motivo, "requisicion": requisicion,
+        "fechas_creacion": [[o.pk, o.fecha_creacion.isoformat() if o.fecha_creacion else None] for o in odts],
     }
     return origen, odts, contexto
 
