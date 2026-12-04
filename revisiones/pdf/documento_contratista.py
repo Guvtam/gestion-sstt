@@ -17,7 +17,7 @@ def construir_documento_contratista(
     historico=False,
     datos_contratista=None,
     incluir_bancarios=False,
-    *, catalogo_clientes, historiales,
+    *, catalogo_clientes, historiales, complemento=None,
 ):
     """
     Genera y devuelve los bytes de UN PDF.
@@ -136,6 +136,13 @@ def construir_documento_contratista(
     )
 
     story.append(resumen)
+    if complemento:
+        story.append(Spacer(1, 3 * mm))
+        story.append(P("Facturación complementaria", "bold"))
+        story.append(P(f"Origen: registro {complemento['origen']} · Requisición original: {complemento['requisicion'] or 'Pendiente'}"))
+        story.append(P(f"Motivo: {complemento['motivo']}"))
+        story.append(P(f"Registrado por {complemento['usuario']} · {complemento['fecha']}"))
+        story.append(P("Las fechas de finalización de las ODT se conservan; regularizan el período indicado."))
     story.append(Spacer(1, 5 * mm))
 
     # --------------------------------------------------------

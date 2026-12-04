@@ -23,6 +23,11 @@ class FacturacionContratista(models.Model):
     creado_en = models.DateTimeField(auto_now_add=True)
     creado_por = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
 
+    facturacion_origen = models.ForeignKey(
+        "self", null=True, blank=True, on_delete=models.PROTECT, related_name="complementos",
+    )
+    motivo_complemento = models.TextField(blank=True, max_length=2000)
+
     class Meta:
         constraints = [models.UniqueConstraint(
             fields=['periodo', 'contratista', 'numero_requisicion'],

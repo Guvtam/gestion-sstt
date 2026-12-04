@@ -159,7 +159,10 @@ def historial_facturacion(request):
             .order_by("contratista", "pk")
         )
 
+        from django.utils import timezone
         for facturacion in facturaciones:
+            facturacion.puede_complementar = (not facturacion.facturacion_origen_id
+                and facturacion.cantidad_odt > 0 and periodo_seleccionado.fecha_hasta < timezone.localdate())
             facturacion.monto_total = (
                 facturacion.monto_total
                 or Decimal("0")
@@ -270,6 +273,10 @@ def eliminar_periodo_facturacion(request, periodo_id):
         facturaciones = FacturacionContratista.objects.filter(
             periodo=periodo
         )
+
+        if facturaciones.filter(facturacion_origen__isnull=False).exists():
+            messages.error(request, "El período contiene complementos vinculados. No se eliminó: se conserva la trazabilidad de la facturación original.")
+            return redirect("historial_facturacion")
 
         ids_facturaciones = list(
             facturaciones.values_list("pk", flat=True)

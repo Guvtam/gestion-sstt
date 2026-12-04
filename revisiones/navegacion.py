@@ -55,7 +55,7 @@ def datos_menu(request, contexto):
     agregar("mantenimientos_preventivos", "Mantenimientos preventivos", bandeja and not coordinador)
     agregar("estadisticas_correcciones", "Análisis por coordinador", bandeja and not coordinador)
     agregar("historial_facturacion", "Facturación", (not coordinador or pagos_instalacion(usuario)) and usuario.has_perm("revisiones.exportar_pagos_sstt"),
-            ("facturacion_previsualizar", "detalle_facturacion", "historial_requisiciones"))
+            ("facturacion_previsualizar", "facturacion_complementaria", "detalle_facturacion", "historial_requisiciones"))
     agregar("contratistas:listado", "Administrar contratistas" if usuario.has_perm("contratistas.gestionar_contratistas_sstt") else "Consultar contratistas", True,
             ("contratistas:detalle", "contratistas:nuevo", "contratistas:editar", "contratistas:equivalencias", "contratistas:vinculacion_softguard"))
     agregar("administrar_cuentas", "Administrar cuentas SSTT", not coordinador and usuario.has_perm("revisiones.administrar_cuentas_sstt"))

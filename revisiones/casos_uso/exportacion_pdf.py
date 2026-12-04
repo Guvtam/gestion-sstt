@@ -9,7 +9,7 @@ from ..pdf.componentes import nombre_archivo_seguro
 
 def generar_pdf_contratista(nombre_contratista, registros_contratista, desde, hasta,
                             requisicion="", historico=False, datos_contratista=None,
-                            incluir_bancarios=False):
+                            incluir_bancarios=False, complemento=None):
     filas = list(registros_contratista)
     catalogo = cargar_catalogo_cuentas(o.cuenta_completa for o, _, _, _ in filas)
     # La falta de historial por fallo del origen no se convierte en historial vacío.
@@ -20,12 +20,12 @@ def generar_pdf_contratista(nombre_contratista, registros_contratista, desde, ha
     return construir_documento_contratista(
         nombre_contratista, filas, desde, hasta, requisicion=requisicion,
         historico=historico, datos_contratista=datos_contratista,
-        incluir_bancarios=incluir_bancarios, catalogo_clientes=catalogo, historiales=historiales,
+        incluir_bancarios=incluir_bancarios, catalogo_clientes=catalogo, historiales=historiales, complemento=complemento,
     )
 
 
 def generar_zip_facturacion(grupos, requisiciones, desde, hasta, *,
-                            incluir_bancarios, generar_pdf, resolver_contratista, nombres=None):
+                            incluir_bancarios, generar_pdf, resolver_contratista, nombres=None, complementos=None):
     archivo = BytesIO()
     # Solo se devuelven bytes si todos los documentos terminaron correctamente.
     with zipfile.ZipFile(archivo, mode="w", compression=zipfile.ZIP_DEFLATED) as salida:
@@ -36,6 +36,7 @@ def generar_zip_facturacion(grupos, requisiciones, desde, hasta, *,
                 desde=desde, hasta=hasta, requisicion=requisiciones.get(clave, ""),
                 historico=True, datos_contratista=resolver_contratista(nombre),
                 incluir_bancarios=incluir_bancarios,
+                **({"complemento": complementos[clave]} if complementos and clave in complementos else {}),
             )
             seguro = nombre_archivo_seguro(nombre)
             if nombres is not None:

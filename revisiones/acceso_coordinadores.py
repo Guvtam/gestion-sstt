@@ -130,7 +130,7 @@ class AccesoCoordinadorMiddleware(MiddlewareMixin):
             if nombre in ("listado", "detalle") or request.user.has_perm("contratistas.gestionar_contratistas_sstt"):
                 return None
         if pagos_instalacion(request.user) and nombre in (
-                "pagos_instalacion", "facturacion_previsualizar", "historial_facturacion",
+                "pagos_instalacion", "facturacion_previsualizar", "facturacion_complementaria", "historial_facturacion",
                 "detalle_facturacion", "actualizar_requisicion", "historial_requisiciones",
                 "exportar_aprobados_pdf", "guardar_fila", "actualizar_revision", "acciones", "reabrir_rechazo", "informe_periodos_pdf"):
             return None

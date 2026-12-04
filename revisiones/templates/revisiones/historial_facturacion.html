@@ -598,7 +598,7 @@
                             <strong>
                                 {{ f.contratista }}
                             </strong>
-                            <small class="hist-sub" style="display:block">Registro {{ f.id }}</small>
+                            <small class="hist-sub" style="display:block">Registro {{ f.id }}{% if f.facturacion_origen_id %} · Complemento del registro {{ f.facturacion_origen_id }}{% endif %}</small>
                         </td>
 
                         <td>
@@ -648,6 +648,9 @@
                                href="{% url 'detalle_facturacion' f.id %}">
                                 Ver ODT
                             </a>
+                            {% if f.puede_complementar %}
+                            <br><a class="hist-link" href="{% url 'facturacion_complementaria' f.id %}">Agregar complemento</a>
+                            {% endif %}
                         </td>
                     </tr>
 

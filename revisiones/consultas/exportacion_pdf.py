@@ -26,7 +26,7 @@ def items_facturados(periodo, seleccion=None, usuario=None):
     from ..acceso_instalacion import limitar_pagos
     if usuario is not None:
         consulta = limitar_pagos(usuario, consulta, historico=True)
-    return list(consulta.select_related("odt", "facturacion").order_by(
+    return list(consulta.select_related("odt", "facturacion", "facturacion__facturacion_origen", "facturacion__creado_por").order_by(
         "facturacion__contratista", "facturacion_id", "odt__numero"))
 
 
