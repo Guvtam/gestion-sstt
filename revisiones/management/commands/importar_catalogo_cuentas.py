@@ -48,6 +48,8 @@ class Command(BaseCommand):
                     requiere_revision_ceco=revisar,
                     observaciones=(fila['observaciones'] or '').strip(),
                 ))
+        for cuenta in filas:
+            cuenta.aplicar_ceco_db()
         existentes = set(CatalogoCuenta.objects.filter(
             codigo_cuenta__in=codigos
         ).values_list('codigo_cuenta', flat=True))

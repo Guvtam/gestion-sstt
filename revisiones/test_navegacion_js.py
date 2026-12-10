@@ -36,3 +36,6 @@ class NavegacionJSTests(SimpleTestCase):
 
     def test_bandeja_fija_filtros_efectivos_para_posicion_y_exportaciones(self):
         self.comprobar("contexto_bandeja")
+
+    def test_guardar_cuentas_conserva_desplazamiento_y_contexto(self):
+        self.comprobar("cuentas_ubicacion")

@@ -38,8 +38,9 @@ class MenuOperativoTests(TestCase):
 
     def test_coordinador_bandeja_calendario_y_consulta_contratistas(self):
         menu = datos_menu(self.peticion("bandeja", self.coordinador), {})
-        self.assertEqual([o["nombre"] for o in menu["opciones"]], ["bandeja", "calendario_servicios", "contratistas:listado"])
-        self.assertFalse(any(seccion["desplegable"] for seccion in menu["secciones"]))
+        self.assertEqual([o["nombre"] for o in menu["opciones"]], ["bandeja", "calendario_servicios", "contratistas:listado", "administrar_cuentas"])
+        administracion = next(s for s in menu["secciones"] if s["nombre"] == "administracion")
+        self.assertEqual([o["texto"] for o in administracion["enlaces"]], ["Consultar contratistas", "Consultar cuentas y CECO"])
 
     def test_agrupacion_no_duplica_destinos_y_reduce_opciones_visibles(self):
         menu = datos_menu(self.peticion("bandeja"), {})

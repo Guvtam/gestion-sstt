@@ -191,6 +191,23 @@ class CatalogoCuenta(models.Model):
         auto_now_add=True,
     )
 
+    def aplicar_ceco_db(self):
+        from .dominio.cuentas import ceco_db_si_vacio
+        ceco = ceco_db_si_vacio(self.nombre_cuenta, self.ceco)
+        if ceco == self.ceco:
+            return False
+        self.ceco = ceco
+        self.requiere_revision_ceco = False
+        return True
+
+    def save(self, *args, **kwargs):
+        campos = kwargs.get("update_fields")
+        if campos is not None and not campos:
+            return super().save(*args, **kwargs)
+        if self.aplicar_ceco_db() and campos is not None:
+            kwargs["update_fields"] = set(campos) | {"ceco", "requiere_revision_ceco"}
+        return super().save(*args, **kwargs)
+
     class Meta:
         verbose_name = "Cuenta SSTT"
         verbose_name_plural = "Cuentas SSTT"

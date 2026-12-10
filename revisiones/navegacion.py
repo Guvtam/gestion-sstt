@@ -6,6 +6,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 
 from .acceso_instalacion import pagos_instalacion
 from .acceso_coordinadores import es_coordinador_sstt
+from .acceso_cuentas import puede_consultar_cuentas, puede_editar_cuentas
 
 
 def agrupar_opciones(opciones):
@@ -58,7 +59,7 @@ def datos_menu(request, contexto):
             ("facturacion_previsualizar", "facturacion_complementaria", "detalle_facturacion", "historial_requisiciones"))
     agregar("contratistas:listado", "Administrar contratistas" if usuario.has_perm("contratistas.gestionar_contratistas_sstt") else "Consultar contratistas", True,
             ("contratistas:detalle", "contratistas:nuevo", "contratistas:editar", "contratistas:equivalencias", "contratistas:vinculacion_softguard"))
-    agregar("administrar_cuentas", "Administrar cuentas SSTT", not coordinador and usuario.has_perm("revisiones.administrar_cuentas_sstt"))
+    agregar("administrar_cuentas", "Administrar cuentas SSTT" if puede_editar_cuentas(usuario) else "Consultar cuentas y CECO", puede_consultar_cuentas(usuario))
     actual = getattr(getattr(request, "resolver_match", None), "view_name", "")
     permitidas = {nombre for opcion in opciones for nombre in opcion["activos"]}
     for opcion in opciones:

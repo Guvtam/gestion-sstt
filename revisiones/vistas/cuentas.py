@@ -1,20 +1,25 @@
-"""Vistas HTTP de cuentas. Sin cambios de reglas de negocio."""
+"""Consulta del catálogo y guardado autorizado conservando filtros y ubicación."""
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required
 from django.core.paginator import Paginator
 from django.db.models import Q, Value
 from django.db.models.functions import Coalesce, Trim
 from django.shortcuts import redirect, render
-from django.http import Http404
-from django.views.decorators.http import require_POST
+from django.http import Http404, QueryDict
+from django.core.exceptions import PermissionDenied
+from django.urls import reverse
+from ..acceso_cuentas import puede_consultar_cuentas, puede_editar_cuentas
+from django.views.decorators.http import require_POST, require_safe
 from ..casos_uso.cuentas import actualizar_cuenta
 from ..dominio.administracion_cuentas import CuentaInvalida, CuentaNoEncontrada
 from ..models import CatalogoCuenta
 
 
 @login_required
-@permission_required("revisiones.administrar_cuentas_sstt", raise_exception=True)
+@require_safe
 def administrar_cuentas(request):
+    if not puede_consultar_cuentas(request.user):
+        raise PermissionDenied("No tienes permiso para consultar cuentas.")
 
     busqueda = request.GET.get("q", "").strip()
     tipo = request.GET.get("tipo", "").strip()
@@ -72,6 +77,8 @@ def administrar_cuentas(request):
         "revisiones/administrar_cuentas.html",
         {
             "pagina": pagina,
+            "puede_editar": puede_editar_cuentas(request.user),
+            "retorno_query": _parametros_retorno(request.GET),
             "cuentas": pagina.object_list,
             "busqueda": busqueda,
             "tipo": tipo,
@@ -100,11 +107,28 @@ def guardar_cuenta(request, cuenta_id):
         )
     except CuentaInvalida as error:
         messages.error(request, str(error))
-        return redirect("administrar_cuentas")
+        return redirect(_volver(request, cuenta_id))
     except CuentaNoEncontrada:
         raise Http404("Cuenta no encontrada.") from None
     messages.success(
         request,
         f"Cuenta {resultado.codigo} actualizada. {resultado.odts_actualizadas} ODT sincronizadas.",
     )
-    return redirect("administrar_cuentas")
+    return redirect(_volver(request, cuenta_id))
+
+
+def _parametros_retorno(datos):
+    # Reconstruir únicamente filtros propios. Nunca aceptar una URL de retorno.
+    parametros = QueryDict(mutable=True)
+    for campo in ("q", "tipo", "pendientes", "estado_ceco", "page"):
+        if campo in datos:
+            valor = datos.get(campo, "")
+            if campo == "page" and (not valor.isascii() or not valor.isdigit() or len(valor) > 8 or int(valor) < 1):
+                continue
+            parametros[campo] = valor
+    return parametros.urlencode()
+
+
+def _volver(request, cuenta_id):
+    query = _parametros_retorno(QueryDict(request.POST.get("retorno_query", "")))
+    return reverse("administrar_cuentas") + ("?" + query if query else "") + f"#cuenta-{cuenta_id}"

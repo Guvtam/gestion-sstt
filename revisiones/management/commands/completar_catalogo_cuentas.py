@@ -2,7 +2,7 @@
 from django.core.management.base import BaseCommand
 from django.db import transaction
 
-from revisiones.dominio.cuentas import TIPO_CLIENTE_PREDETERMINADO
+from revisiones.dominio.cuentas import TIPO_CLIENTE_PREDETERMINADO, nombre_desde_cuenta
 from revisiones.models import ODT, CatalogoCuenta
 from revisiones.cuentas_utils import normalizar_codigo_cuenta
 
@@ -40,10 +40,7 @@ class Command(BaseCommand):
             if codigo in existentes or codigo in nuevas:
                 continue
 
-            nombre = str(cuenta or "").strip()
-
-            if " - " in nombre:
-                nombre = nombre.split(" - ", 1)[1].strip()
+            nombre = nombre_desde_cuenta(cuenta)
 
             nuevas[codigo] = CatalogoCuenta(
                 codigo_cuenta=codigo,
@@ -56,6 +53,9 @@ class Command(BaseCommand):
                     "Clasificación B2C por defecto. Pendiente de verificar CECO."
                 ),
             )
+
+        for cuenta in nuevas.values():
+            cuenta.aplicar_ceco_db()
 
         self.stdout.write(
             f"Cuentas existentes: {len(existentes)}"

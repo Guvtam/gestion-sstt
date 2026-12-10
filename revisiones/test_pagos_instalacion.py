@@ -254,7 +254,8 @@ class PagosInstalacionTests(TestCase):
         self.assertTrue(es_coordinador_sstt(self.usuario))
         self.client.force_login(self.usuario)
         respuesta=self.client.get(reverse('administrar_cuentas'))
-        self.assertNotEqual(respuesta.status_code,200)
+        self.assertEqual(respuesta.status_code,200)
+        self.assertFalse(respuesta.context['puede_editar'])
         with self.assertRaises(PermissionDenied):
             revisar_odt(self.usuario,numero=2,estado='APROBADA')
 
