@@ -8,7 +8,7 @@ from ..correcciones import verificar_sincronizacion
 from ..dominio.contratistas_odt import contratista_desde_tecnico
 from .contratistas_odt import registrar_cambios_contratista
 from .cambios_softguard import preparar_cambios
-from ..dominio.cuentas import TIPO_CLIENTE_PREDETERMINADO
+from ..dominio.cuentas import TIPO_CLIENTE_PREDETERMINADO, nombre_desde_cuenta
 from ..cuentas_utils import cargar_catalogo_cuentas, normalizar_codigo_cuenta, tipo_cliente_cuenta
 from ..integraciones.bloqueo_sync import bloquear_sincronizacion
 from ..integraciones.transformacion_odt import RegistroOrigenInvalido, fecha_hora, transformar_registro
@@ -66,11 +66,13 @@ def _aplicar_lote(lote, simular, *, ejecucion=None):
     cambios_origen = []
     detectado_en = timezone.now()
     codigos_nuevos = set()
+    nombres_nuevos = {}
     for numero, datos in validos.items():
         datos["tipo_cliente"] = tipo_cliente_cuenta(datos["cuenta_completa"], catalogo)
         codigo = normalizar_codigo_cuenta(datos["cuenta_completa"])
         if codigo and codigo not in catalogo:
             codigos_nuevos.add(codigo)
+            nombres_nuevos.setdefault(codigo, nombre_desde_cuenta(datos["cuenta_completa"]))
         odt = existentes.get(numero)
         if odt is None:
             nuevos.append(ODT(numero=numero, contratista=contratista_desde_tecnico(datos["tecnico"]), **datos))
@@ -104,6 +106,7 @@ def _aplicar_lote(lote, simular, *, ejecucion=None):
     for codigo in sorted(codigos_nuevos):
         _, creada = CatalogoCuenta.objects.get_or_create(codigo_cuenta=codigo, defaults={
             "tipo_cliente": TIPO_CLIENTE_PREDETERMINADO, "requiere_revision_ceco": True,
+            "nombre_cuenta": nombres_nuevos[codigo],
         })
         conteos.cuentas_incorporadas += int(creada)
 

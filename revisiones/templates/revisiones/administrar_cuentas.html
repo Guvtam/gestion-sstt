@@ -1,6 +1,6 @@
 {% extends "revisiones/base_operativa.html" %}
 {% load static %}
-{% block titulo %}Administración de cuentas SSTT{% endblock %}
+{% block titulo %}{% if puede_editar %}Administración{% else %}Consulta{% endif %} de cuentas SSTT{% endblock %}
 {% block estilos_base %}{% endblock %}
 {% block estilos %}
 <link rel="stylesheet"
@@ -123,7 +123,7 @@
         }
     </style>
 {% endblock %}
-{% block titulo_encabezado %}Administración de cuentas SSTT{% endblock %}
+{% block titulo_encabezado %}{% if puede_editar %}Administración{% else %}Consulta{% endif %} de cuentas SSTT{% endblock %}
 {% block subtitulo %}Clasificación de clientes y centros de costo{% endblock %}
 {% block contenido %}
 
@@ -219,6 +219,7 @@
     <section class="cuentas-panel">
 
         <h2>Catálogo de cuentas</h2>
+        {% if not puede_editar %}<p>Solo consulta. Puedes buscar cuentas, nombres y centros de costo.</p>{% endif %}
 
         {% include "revisiones/componentes/paginacion.html" with pagina=pagina querystring=querystring numerada=True siempre=True clase="cuentas-paginacion" etiqueta="Paginación superior de cuentas" only %}
 
@@ -233,7 +234,7 @@
                         <th>CECO</th>
                         <th>Tipo de cliente</th>
                         <th>Observaciones</th>
-                        <th>Acción</th>
+                        {% if puede_editar %}<th>Acción</th>{% endif %}
                     </tr>
                 </thead>
 
@@ -241,7 +242,7 @@
 
                     {% for cuenta in cuentas %}
 
-                    <tr>
+                    <tr id="cuenta-{{ cuenta.id }}">
                         <td class="cuentas-codigo">
                             {{ cuenta.codigo_cuenta }}
                         </td>
@@ -251,18 +252,18 @@
                         </td>
 
                         <td>
-                            <input
+                            {% if puede_editar %}<input
                                 form="form-cuenta-{{ cuenta.id }}"
                                 type="text"
                                 name="ceco"
                                 maxlength="50"
                                 value="{{ cuenta.ceco }}"
-                                placeholder="Asignar / revisar CECO">
+                                placeholder="Asignar / revisar CECO">{% else %}{{ cuenta.ceco|default:'—' }}{% endif %}
                             {% if not cuenta.ceco_limpio or cuenta.requiere_revision_ceco %}<small style="display:block;color:#b45309;margin-top:5px;">Asignar / revisar CECO</small>{% endif %}
                         </td>
 
                         <td>
-                            <select
+                            {% if puede_editar %}<select
                                 form="form-cuenta-{{ cuenta.id }}"
                                 name="tipo_cliente">
 
@@ -281,33 +282,34 @@
                                     Sin clasificar
                                 </option>
 
-                            </select>
+                            </select>{% else %}{{ cuenta.get_tipo_cliente_display }}{% endif %}
                         </td>
 
                         <td>
-                            <textarea
+                            {% if puede_editar %}<textarea
                                 form="form-cuenta-{{ cuenta.id }}"
                                 name="observaciones"
-                                rows="2">{{ cuenta.observaciones }}</textarea>
+                                rows="2">{{ cuenta.observaciones }}</textarea>{% else %}{{ cuenta.observaciones|default:'—'|linebreaksbr }}{% endif %}
                         </td>
 
-                        <td>
-                            <form
+                        {% if puede_editar %}<td>
+                            <form data-guardar-cuenta
                                 id="form-cuenta-{{ cuenta.id }}"
                                 method="post"
                                 action="{% url 'guardar_cuenta' cuenta.id %}">
                                 {% csrf_token %}
+                                <input type="hidden" name="retorno_query" value="{{ retorno_query }}">
                                 <button type="submit">
                                     Guardar
                                 </button>
                             </form>
-                        </td>
+                        </td>{% endif %}
                     </tr>
 
                     {% empty %}
 
                     <tr>
-                        <td colspan="6">
+                        <td colspan="{% if puede_editar %}6{% else %}5{% endif %}">
                             No se encontraron cuentas.
                         </td>
                     </tr>
@@ -327,3 +329,5 @@
 </main>
 
 {% endblock %}
+
+{% block scripts %}{% if puede_editar %}<script src="{% static 'revisiones/cuentas_ubicacion.js' %}" defer></script>{% endif %}{% endblock %}
