@@ -46,7 +46,7 @@ class MenuOperativoTests(TestCase):
         menu = datos_menu(self.peticion("bandeja"), {})
         grupos = {s["nombre"]:s for s in menu["secciones"] if s["desplegable"]}
         self.assertEqual(set(grupos), {"visitas", "analisis", "administracion"})
-        self.assertEqual([o["nombre"] for o in grupos["analisis"]["enlaces"]], ["analisis_odt", "estadisticas_correcciones", "resumen_mensual"])
+        self.assertEqual([o["nombre"] for o in grupos["analisis"]["enlaces"]], ["analisis_odt", "estadisticas_correcciones", "resumen_mensual", "sla_coordinadores"])
         self.assertEqual([o["nombre"] for o in grupos["administracion"]["enlaces"]], ["contratistas:listado", "administrar_cuentas"])
         destinos = [o["nombre"] for s in menu["secciones"] for o in s["enlaces"]]
         self.assertCountEqual(destinos, [o["nombre"] for o in menu["opciones"]])
