@@ -225,6 +225,8 @@ def bandeja(request, por_creacion=False, por_instalacion=False):
     # ==================================================
 
     servicios = [SERVICIO_INSTALACION] if por_instalacion else servicios_disponibles()
+    from ..dominio.catalogo_servicios import seleccion_visible
+    servicios_seleccionados = seleccion_visible(servicios, servicios_seleccionados)
 
     print(
         f"[SSTT] Catálogo de servicios: "

@@ -47,7 +47,7 @@ def anios_disponibles():
     return sorted((v for v in valores if v is not None), reverse=True)
 
 
-def consultar_resumen(anio, *, vision="periodo", medida="cantidad", servicio="", cliente=""):
+def consultar_resumen(anio, *, vision="periodo", medida="cantidad", servicio="", cliente="", servicios=None):
     medida = "monto" if medida == "todos" else medida
     base_historial = filtrar_cliente(FacturacionODT.objects.all(), cliente, historico=True)
     historial = _agrupar(base_historial,
@@ -71,10 +71,13 @@ def consultar_resumen(anio, *, vision="periodo", medida="cantidad", servicio="",
     for r in historial + internos:
         clave = clave_servicio(r["servicio_reporte"]) or SIN_SERVICIO
         opciones.setdefault(clave, " ".join(str(r["servicio_reporte"] or "").split()) or "Sin servicio")
-    seleccion = clave_servicio(servicio) if servicio != SIN_SERVICIO else servicio
-    if seleccion:
-        historial = [r for r in historial if (clave_servicio(r["servicio_reporte"]) or SIN_SERVICIO) == seleccion]
-        internos = [r for r in internos if (clave_servicio(r["servicio_reporte"]) or SIN_SERVICIO) == seleccion]
+    valores = servicios if servicios is not None else ([servicio] if servicio else None)
+    seleccion = (None if valores is None else {
+        clave_servicio(valor) if valor != SIN_SERVICIO else valor for valor in valores
+    })
+    if seleccion is not None:
+        historial = [r for r in historial if (clave_servicio(r["servicio_reporte"]) or SIN_SERVICIO) in seleccion]
+        internos = [r for r in internos if (clave_servicio(r["servicio_reporte"]) or SIN_SERVICIO) in seleccion]
     facturadas_internas = [r for r in historial if es_tecnico_interno(r["nombre_reporte"])]
     externos = [r for r in historial if not es_tecnico_interno(r["nombre_reporte"])]
     def registros(filas, por_servicio=False):
@@ -90,10 +93,11 @@ def consultar_resumen(anio, *, vision="periodo", medida="cantidad", servicio="",
             facturacion__periodo__fecha_hasta__year=anio).order_by().values("servicio_facturado").annotate(cantidad=Count("pk"))
         omitidas_calendario = sum(r["cantidad"] for r in sin_fecha
             if coincide_servicio_cliente(r["servicio_facturado"], cliente)
-            and (not seleccion or (clave_servicio(r["servicio_facturado"]) or SIN_SERVICIO) == seleccion))
+            and (seleccion is None or (clave_servicio(r["servicio_facturado"]) or SIN_SERVICIO) in seleccion))
     return dict(servicios=servicios, contratistas=contratistas, internos=actividad_interna,
         internos_facturados=internos_facturados,
         opciones_servicio=sorted(opciones.items(), key=lambda x: x[1].casefold()),
+        servicios_seleccionados=sorted(opciones if seleccion is None else seleccion),
         cantidad_facturada=sum(r["cantidad"] for r in historial), monto_facturado=sum((r["monto"] or 0 for r in historial), Decimal(0)),
         sin_finalizacion=omitidas_calendario,
         columnas=[{"nombre": nombre, "desde": limites_mes(anio, mes, vision == "periodo")[0],

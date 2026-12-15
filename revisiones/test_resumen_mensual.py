@@ -146,7 +146,8 @@ class ResumenMensualTests(TestCase):
         self.assertContains(r, 'class="mensual-tabla"', count=3)
         self.assertContains(r, "data-tabla-desplazable", count=3)
         self.assertContains(r, 'name="vision"', count=1)
-        self.assertContains(r, 'name="servicio"', count=1)
+        self.assertContains(r, 'name="servicios_filtrados"', count=1)
+        self.assertContains(r, 'name="servicios"', count=1)
         self.assertContains(r, 'aria-current="page"', count=1)
         self.assertEqual(r.context["reporte"]["cantidad_facturada"], 1)
 

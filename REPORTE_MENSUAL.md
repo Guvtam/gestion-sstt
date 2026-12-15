@@ -46,7 +46,7 @@ No descartar cambios de código ni configuraciones locales. Conservar el respald
 
 ```bash
 sudo systemctl stop sstt-prueba
-git fetch origin mejora/pr110-solo-cantidad
+git fetch origin mejora/servicios-multiples-resumen
 git switch --detach FETCH_HEAD
 python manage.py check --settings=config.settings_prueba
 python manage.py collectstatic --noinput --settings=config.settings_prueba
@@ -97,3 +97,9 @@ Las tablas mensuales ajustan doce meses y total al ancho disponible, con primera
 ## Diseño PR110 con cantidad añadida
 
 Se restaura exactamente la hoja de estilos del PR110, sin modificar colores, anchos, tipografía ni barras. Solo cambia el contenido de las celdas monetarias: monto y debajo cantidad ODT pequeña y gris. La cantidad lleva estilo local para que no aparezca concatenada por caché de CSS. El modo cantidad y la actividad interna se conservan. Requiere actualizar estáticos y reiniciar.
+
+## Selección múltiple de servicios
+
+El selector Servicios adopta el desplegable con casillas de Gestión de pagos: buscador que ignora mayúsculas y tildes, contador, Limpiar y Aplicar. Inicialmente incluye todos los servicios disponibles para el año/cliente/visión. Buscar no modifica lo marcado. Limpiar deja cero marcados y requiere Aplicar para enviar el formulario. Sin servicios elegidos, las tablas muestran cero; no se interpreta como Todos.
+
+Los servicios elegidos se combinan con el cliente, año, visión y modo Montos/Cantidades/Todos. Se aplican a facturación, contratistas, internos y advertencias por fechas faltantes. Los enlaces anteriores con servicio único se mantienen compatibles. No se modifican datos ni permisos. Se conserva el diseño de tablas y la ausencia de barra vertical interna en contratistas. Requiere collectstatic, copiar estáticos a Nginx y reiniciar Raspberry.

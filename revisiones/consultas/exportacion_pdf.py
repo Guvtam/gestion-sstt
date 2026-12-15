@@ -4,6 +4,7 @@ from ..models import ODT
 from ..facturacion_models import FacturacionODT
 from .montos_bandeja import filtrar_montos
 from .pagos import condicion_aprobada
+from .servicios import filtrar_servicios_equivalentes
 
 def datos_contratista_pdf(nombre):
     from contratistas.models import Contratista, EquivalenciaSoftGuard
@@ -47,9 +48,7 @@ def odts_aprobadas(contratista, desde, hasta, *, estado="", tipo_cliente="", ser
         if any(normalizar_servicio(s) != SERVICIO_INSTALACION for s in servicios):
             return []
     if servicios and not restringida:
-        registros = registros.filter(
-            Q(servicio_editado__isnull=True, servicio__in=servicios)
-            | Q(servicio_editado__in=servicios))
+        registros = filtrar_servicios_equivalentes(registros, servicios)
     if q:
         filtro = (Q(contratista__icontains=q) | Q(tecnico__icontains=q)
                   | Q(cuenta_completa__icontains=q) | Q(servicio__icontains=q)

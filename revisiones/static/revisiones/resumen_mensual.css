@@ -19,3 +19,13 @@
 .mensual-tabla tfoot>*{font-weight:bold}.mensual-tabla tfoot th,.mensual-tabla tfoot td{background:#ffede0;border-top:2px solid #ff4b0a}.mensual-total{font-weight:bold;background:#faf5f0}
 .mensual-vacio{text-align:center!important;padding:30px!important;color:#63768b}.mensual-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-width:800px){.mensual-kpis{grid-template-columns:1fr}.mensual-main{padding:0 12px}.mensual-panel{padding:15px}.mensual-filtros>div{width:100%;max-width:none}.mensual-filtros select{width:100%}}
+
+/* Selector de servicios con la misma interacción de Gestión de pagos. */
+.mensual-filtros .multi summary{min-height:39px;box-sizing:border-box;font-size:12px}
+.mensual-filtros .multi-panel{width:330px;box-sizing:border-box;z-index:30}
+.mensual-filtros .multi-panel input[type=search]{width:100%;box-sizing:border-box;padding:9px;border:1px solid #c9d5e4;border-radius:5px;margin-bottom:6px;font-size:12px}
+.mensual-filtros .multi-option{display:flex;gap:8px;align-items:flex-start;margin:0;padding:7px;font-size:11px;font-weight:400;line-height:1.4}
+.mensual-filtros .multi-option[hidden]{display:none}
+.mensual-filtros .multi-option input{width:14px;height:14px;flex:0 0 14px;margin:1px 0 0;accent-color:#1765ad}
+.mensual-filtros .multi-footer{gap:8px;font-size:11px}.mensual-filtros .multi-footer button{font-size:11px}
+.mensual-filtros .multi-footer span{margin-right:auto}

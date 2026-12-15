@@ -7,6 +7,7 @@ from django.utils import timezone
 from ..models import ODT
 from .montos_bandeja import filtrar_montos
 from .pagos import condicion_aprobada
+from .servicios import filtrar_servicios_equivalentes
 
 
 def odts_facturables(seleccion, usuario=None):
@@ -30,10 +31,7 @@ def odts_facturables(seleccion, usuario=None):
         if any(normalizar_servicio(s) != SERVICIO_INSTALACION for s in seleccion.servicios):
             return qs.none()
     if seleccion.servicios and not restringida:
-        qs = qs.filter(
-            Q(servicio_editado__isnull=True, servicio__in=seleccion.servicios)
-            | Q(servicio_editado__in=seleccion.servicios)
-        )
+        qs = filtrar_servicios_equivalentes(qs, seleccion.servicios)
     if seleccion.tipo_cliente:
         qs = qs.filter(tipo_cliente=seleccion.tipo_cliente)
     if seleccion.estado and seleccion.estado.lower() != "finalizado":
