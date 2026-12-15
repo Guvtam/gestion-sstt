@@ -6,6 +6,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 
 from .acceso_instalacion import pagos_instalacion
 from .acceso_coordinadores import es_coordinador_sstt
+from .acceso_reportabilidad import puede_ver_resumen_mensual
 from .acceso_cuentas import puede_consultar_cuentas, puede_editar_cuentas
 
 
@@ -18,7 +19,7 @@ def agrupar_opciones(opciones):
         ("bandeja_creacion", "", ("bandeja_creacion",)),
         ("odt_modificadas", "", ("odt_modificadas",)),
         ("visitas", "Visitas", ("calendario_servicios", "mantenimientos_preventivos")),
-        ("analisis", "Análisis", ("analisis_odt", "estadisticas_correcciones")),
+        ("analisis", "Análisis", ("analisis_odt", "estadisticas_correcciones", "resumen_mensual")),
         ("historial_facturacion", "", ("historial_facturacion",)),
         ("administracion", "Administración", ("contratistas:listado", "administrar_cuentas")),
     ):
@@ -50,6 +51,7 @@ def datos_menu(request, contexto):
     agregar("bandeja", "Gestión de pagos", bandeja, ("detalle",))
     agregar("pagos_instalacion", "Pagos nueva instalación", pagos_instalacion(usuario))
     agregar("calendario_servicios", "Calendario de visitas", bandeja or usuario.has_perm("revisiones.ver_calendario_sstt"), ("detalle_calendario",))
+    agregar("resumen_mensual", "Resumen mensual", puede_ver_resumen_mensual(usuario))
     agregar("analisis_odt", "Análisis de ODT", bandeja and not coordinador and usuario.has_perm("revisiones.revisar_pago_sstt"))
     agregar("bandeja_creacion", "ODT por creación", bandeja and not coordinador)
     agregar("odt_modificadas", "Seguimiento de cambios", bandeja and not coordinador)

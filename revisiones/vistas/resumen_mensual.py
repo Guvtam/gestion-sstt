@@ -1,0 +1,40 @@
+"""Página de consulta mensual con históricos financieros inmutables."""
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
+from django.shortcuts import render
+from django.utils import timezone
+from django.views.decorators.http import require_GET
+from ..acceso_reportabilidad import puede_ver_resumen_mensual
+from ..consultas.resumen_mensual import anios_disponibles, consultar_resumen
+
+
+@login_required
+@require_GET
+def resumen_mensual(request):
+    if not puede_ver_resumen_mensual(request.user):
+        raise PermissionDenied("No tienes permiso para consultar el resumen mensual global.")
+    errores = []
+    try:
+        anio = int(request.GET.get("anio", timezone.localdate().year))
+        if not 2000 <= anio <= 2100:
+            raise ValueError
+    except (ValueError, TypeError):
+        anio = timezone.localdate().year
+        errores.append("Selecciona un año entre 2000 y 2100.")
+    vision = request.GET.get("vision", "periodo")
+    medida = request.GET.get("medida", "monto")
+    if vision not in ("periodo", "calendario"):
+        errores.append("Selecciona una visión válida.")
+        vision = "periodo"
+    if medida not in ("monto", "cantidad"):
+        errores.append("Selecciona monto o cantidad.")
+        medida = "monto"
+    servicio = request.GET.get("servicio", "").strip()
+    datos = consultar_resumen(anio, vision=vision, medida=medida, servicio=servicio) if not errores else None
+    if datos is not None and servicio and servicio not in dict(datos["opciones_servicio"]):
+        errores.append("El servicio seleccionado no tiene registros en este año y visión.")
+    return render(request, "revisiones/resumen_mensual.html", {
+        "reporte": datos, "errores": errores, "anio": anio,
+        "anios": sorted(set(anios_disponibles()) | {anio}, reverse=True),
+        "vision": vision, "medida": medida, "servicio": servicio,
+    })

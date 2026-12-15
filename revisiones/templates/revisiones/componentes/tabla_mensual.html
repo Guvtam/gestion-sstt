@@ -1,0 +1,16 @@
+{% load formato_sstt %}
+<section class="mensual-panel mensual-seccion">
+  <div class="mensual-titulo"><h2>{{ titulo }}</h2><span class="mensual-unidad">{% if medida == 'monto' %}Monto · CLP{% else %}Cantidad de servicios{% endif %}</span></div>
+  <p class="mensual-nota">{{ descripcion }}</p>
+  <div data-tabla-desplazable>
+    <div class="mensual-scroll-superior" data-scroll-superior tabindex="0" role="region" aria-label="Desplazamiento superior: {{ titulo }}"><div></div></div>
+    <div class="mensual-tabla-wrap" data-scroll-tabla tabindex="0" role="region" aria-label="{{ titulo }}">
+      <table class="mensual-tabla">
+        <caption class="mensual-sr">{{ titulo }} · {% if medida == 'monto' %}CLP{% else %}cantidad{% endif %}</caption>
+        <thead><tr><th scope="col">Servicio / responsable</th>{% for mes in columnas %}<th scope="col">{{ mes.nombre }}</th>{% endfor %}<th scope="col">Total</th></tr></thead>
+        <tbody>{% for fila in tabla.filas %}<tr><th scope="row">{{ fila.nombre }}</th>{% for valor in fila.valores %}<td>{% if medida == 'monto' %}$ {% endif %}{{ valor|clp }}</td>{% endfor %}<td class="mensual-total">{% if medida == 'monto' %}$ {% endif %}{{ fila.total|clp }}</td></tr>{% empty %}<tr><td colspan="14" class="mensual-vacio">No hay registros para este año y los filtros seleccionados.</td></tr>{% endfor %}</tbody>
+        <tfoot><tr><th scope="row">Total general</th>{% for valor in tabla.meses %}<td>{% if medida == 'monto' %}$ {% endif %}{{ valor|clp }}</td>{% endfor %}<td>{% if medida == 'monto' %}$ {% endif %}{{ tabla.total|clp }}</td></tr></tfoot>
+      </table>
+    </div>
+  </div>
+</section>
