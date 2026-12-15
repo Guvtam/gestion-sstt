@@ -1,12 +1,12 @@
 {% load formato_sstt %}
 <section class="mensual-panel mensual-seccion">
-  <div class="mensual-titulo"><h2>{{ titulo }}</h2><span class="mensual-unidad">{% if medida == 'monto' %}Monto · CLP{% else %}Cantidad de servicios{% endif %}</span></div>
+  <div class="mensual-titulo"><h2>{{ titulo }}</h2><span class="mensual-unidad">{% if medida == 'todos' %}Monto · CLP y cantidad ODT{% elif medida == 'monto' %}Monto · CLP{% else %}Cantidad de servicios{% endif %}</span></div>
   <p class="mensual-nota">{{ descripcion }}</p>
   <div data-tabla-desplazable>
     <div class="mensual-scroll-superior" data-scroll-superior tabindex="0" role="region" aria-label="Desplazamiento superior: {{ titulo }}"><div></div></div>
     <div class="mensual-tabla-wrap"{% if sin_limite %} style="max-height:none"{% endif %} data-scroll-tabla tabindex="0" role="region" aria-label="{{ titulo }}">
       <table class="mensual-tabla">
-        <caption class="mensual-sr">{{ titulo }} · {% if medida == 'monto' %}CLP{% else %}cantidad{% endif %}</caption>
+        <caption class="mensual-sr">{{ titulo }} · {% if medida == 'todos' %}CLP y cantidad ODT{% elif medida == 'monto' %}CLP{% else %}cantidad{% endif %}</caption>
         <thead><tr><th scope="col">Servicio / responsable</th>{% for mes in columnas %}<th scope="col">{{ mes.nombre }}</th>{% endfor %}<th scope="col">Total</th></tr></thead>
         <tbody>{% for fila in tabla.filas %}<tr><th scope="row">{{ fila.nombre }}</th>{% for celda in fila.celdas %}<td>{% include "revisiones/componentes/celda_mensual.html" with celda=celda medida=medida only %}</td>{% endfor %}<td class="mensual-total">{% include "revisiones/componentes/celda_mensual.html" with celda=fila.total_celda medida=medida only %}</td></tr>{% empty %}<tr><td colspan="14" class="mensual-vacio">No hay registros para este año y los filtros seleccionados.</td></tr>{% endfor %}</tbody>
         <tfoot><tr><th scope="row">Total general</th>{% for celda in tabla.celdas_meses %}<td>{% include "revisiones/componentes/celda_mensual.html" with celda=celda medida=medida only %}</td>{% endfor %}<td>{% include "revisiones/componentes/celda_mensual.html" with celda=tabla.total_celda medida=medida only %}</td></tr></tfoot>
