@@ -5,6 +5,7 @@ from django.shortcuts import render
 from django.utils import timezone
 from django.views.decorators.http import require_GET
 from ..acceso_reportabilidad import puede_ver_resumen_mensual
+from ..consultas.clientes_resumen_mensual import CLIENTES_RESUMEN
 from ..consultas.resumen_mensual import anios_disponibles, consultar_resumen
 
 
@@ -29,12 +30,16 @@ def resumen_mensual(request):
     if medida not in ("monto", "cantidad"):
         errores.append("Selecciona monto o cantidad.")
         medida = "monto"
+    cliente = request.GET.get("cliente", "").strip()
+    if cliente not in dict(CLIENTES_RESUMEN):
+        errores.append("Selecciona un cliente o segmento válido.")
     servicio = request.GET.get("servicio", "").strip()
-    datos = consultar_resumen(anio, vision=vision, medida=medida, servicio=servicio) if not errores else None
+    datos = consultar_resumen(anio, vision=vision, medida=medida, servicio=servicio, cliente=cliente) if not errores else None
     if datos is not None and servicio and servicio not in dict(datos["opciones_servicio"]):
         errores.append("El servicio seleccionado no tiene registros en este año y visión.")
     return render(request, "revisiones/resumen_mensual.html", {
         "reporte": datos, "errores": errores, "anio": anio,
         "anios": sorted(set(anios_disponibles()) | {anio}, reverse=True),
         "vision": vision, "medida": medida, "servicio": servicio,
+        "cliente": cliente, "clientes": CLIENTES_RESUMEN,
     })

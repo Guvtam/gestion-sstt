@@ -7,6 +7,7 @@ from django.utils import timezone
 from ..dominio.resumen_mensual import MESES, clave_servicio, es_tecnico_interno, matriz_mensual
 from ..facturacion_models import FacturacionODT
 from ..models import ODT
+from .clientes_resumen_mensual import filtrar_cliente, coincide_servicio_cliente
 
 SIN_SERVICIO = "__SIN_SERVICIO__"
 
@@ -46,8 +47,9 @@ def anios_disponibles():
     return sorted((v for v in valores if v is not None), reverse=True)
 
 
-def consultar_resumen(anio, *, vision="periodo", medida="cantidad", servicio=""):
-    historial = _agrupar(FacturacionODT.objects.all(),
+def consultar_resumen(anio, *, vision="periodo", medida="cantidad", servicio="", cliente=""):
+    base_historial = filtrar_cliente(FacturacionODT.objects.all(), cliente, historico=True)
+    historial = _agrupar(base_historial,
         campo_fecha="facturacion__periodo__fecha_hasta" if vision == "periodo" else "odt__fecha_finalizacion",
         anio=anio, periodo=False, fecha_simple=vision == "periodo",
         nombre=Coalesce(NullIf(Trim(F("facturacion__contratista")), Value("")), Value("Sin contratista")),
@@ -55,10 +57,13 @@ def consultar_resumen(anio, *, vision="periodo", medida="cantidad", servicio="")
     nombre_interno = Coalesce(NullIf(Trim(F("contratista")), Value("")), Trim(F("tecnico")))
     candidatos = ODT.objects.filter(estado_softguard__iexact="Finalizado").filter(
         Q(contratista__icontains="INTERNO") | Q(tecnico__icontains="INTERNO"))
+    candidatos = filtrar_cliente(candidatos, cliente)
     internos = _agrupar(candidatos, campo_fecha="fecha_finalizacion", anio=anio,
         periodo=vision == "periodo", fecha_simple=False, nombre=nombre_interno,
         servicio=Coalesce("servicio_editado", "servicio"), monto=Value(Decimal(0)))
     internos = [r for r in internos if es_tecnico_interno(r["nombre_reporte"])]
+    historial = [r for r in historial if coincide_servicio_cliente(r["servicio_reporte"], cliente)]
+    internos = [r for r in internos if coincide_servicio_cliente(r["servicio_reporte"], cliente)]
     # Un interno facturado se cuenta una vez en la matriz de servicios; su actividad
     # operativa se muestra además en la tabla separada de internos.
     opciones = {}
@@ -78,8 +83,13 @@ def consultar_resumen(anio, *, vision="periodo", medida="cantidad", servicio="")
     contratistas = matriz_mensual(registros(externos), medida=medida)
     actividad_interna = matriz_mensual(registros(internos), medida="cantidad")
     internos_facturados = matriz_mensual(registros(facturadas_internas), medida=medida)
-    omitidas_calendario = (FacturacionODT.objects.filter(odt__fecha_finalizacion__isnull=True,
-        facturacion__periodo__fecha_hasta__year=anio).count() if vision == "calendario" else 0)
+    omitidas_calendario = 0
+    if vision == "calendario":
+        sin_fecha = base_historial.filter(odt__fecha_finalizacion__isnull=True,
+            facturacion__periodo__fecha_hasta__year=anio).order_by().values("servicio_facturado").annotate(cantidad=Count("pk"))
+        omitidas_calendario = sum(r["cantidad"] for r in sin_fecha
+            if coincide_servicio_cliente(r["servicio_facturado"], cliente)
+            and (not seleccion or (clave_servicio(r["servicio_facturado"]) or SIN_SERVICIO) == seleccion))
     return dict(servicios=servicios, contratistas=contratistas, internos=actividad_interna,
         internos_facturados=internos_facturados,
         opciones_servicio=sorted(opciones.items(), key=lambda x: x[1].casefold()),

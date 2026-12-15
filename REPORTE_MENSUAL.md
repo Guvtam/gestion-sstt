@@ -46,7 +46,7 @@ No descartar cambios de código ni configuraciones locales. Conservar el respald
 
 ```bash
 sudo systemctl stop sstt-prueba
-git fetch origin mejora/resumen-mensual-reportabilidad
+git fetch origin mejora/filtro-cliente-resumen-mensual
 git switch --detach FETCH_HEAD
 python manage.py check --settings=config.settings_prueba
 python manage.py collectstatic --noinput --settings=config.settings_prueba
@@ -71,3 +71,13 @@ Si un paso falla, detenerse y revisar el mensaje; no ejecutar los siguientes a c
 ## Pruebas
 
 812 pruebas correctas en la batería completa (17 nuevas del reporte), incluyendo límites locales del día 20/21, cambio de año, complementos, snapshots, filtros, monto cero, totales, permisos y consultas sin escrituras. No se han modificado Windows ni las bases de los servidores desde el desarrollo.
+
+## Filtro de cliente / segmento (Excel)
+
+Opciones: Todas, Coca Cola, Cruz Verde, SAAM, Abastible, Tattersall, B2B, B2C, Preventivos y Renovación. Se combinan con año, visión, medida y servicio; afectan todas las matrices, tarjetas y advertencias de ODT sin fecha. Las coincidencias de clientes usan palabras del nombre de la cuenta (sin distinguir mayúsculas; se admiten Coca-Cola/Coca Cola, Cruzverde/Cruz Verde y Tattersal/Tattersall).
+
+B2B/B2C usa la clasificación local actual guardada en la ODT, igual que los filtros SQL de otros reportes. No existe un snapshot histórico de cliente/segmento en FacturacionODT: si cambia la cuenta o clasificación de la ODT, puede cambiar la distribución por cliente. Los montos y servicios facturados conservan sus snapshots. B2B/B2C no excluye las grandes cuentas: son filtros independientes, como en el Excel; no deben sumarse entre sí como categorías excluyentes.
+
+Preventivos y Renovación utilizan las categorías existentes de servicios. Al combinarlas con un servicio incompatible, el reporte muestra cero. El filtro no escribe datos ni altera permisos.
+
+Validación adicional del filtro: 818 pruebas correctas (6 nuevas), sin migraciones pendientes. Windows no fue modificado.
