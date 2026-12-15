@@ -10,11 +10,11 @@
 .mensual-kpis span,.mensual-kpis small{display:block;font-size:12px}.mensual-kpis strong{display:block;font-size:27px;margin:10px 0;color:#1e2935}
 .mensual-titulo{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.mensual-titulo h2{margin:0;font-size:19px}
 .mensual-unidad{background:#fff0e7;color:#ac3500;border-radius:15px;padding:6px 12px;font-size:12px}
-.mensual-tabla-wrap{overflow:auto;max-height:620px}.mensual-scroll-superior{overflow-x:auto;overflow-y:hidden;height:17px;margin-top:15px}.mensual-scroll-superior>div{height:1px}
-.mensual-tabla{width:100%;border-collapse:separate;border-spacing:0;min-width:1550px;font-size:12px;margin:0}
+.mensual-tabla-wrap{overflow-y:auto;overflow-x:hidden;max-height:620px}.mensual-scroll-superior{overflow-x:auto;overflow-y:hidden;height:17px;margin-top:15px}.mensual-scroll-superior>div{height:1px}
+.mensual-tabla{width:100%;border-collapse:separate;border-spacing:0;min-width:0;table-layout:fixed;font-size:12px;margin:0}
 .mensual-tabla th,.mensual-tabla td{padding:12px 13px;border-bottom:1px solid #e3eaf1;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .mensual-tabla thead th{background:#27313a;color:white;position:sticky;top:0;z-index:2}
-.mensual-tabla th:first-child{text-align:left;position:sticky;left:0;z-index:1;min-width:280px;max-width:390px;white-space:normal;background:white}
+.mensual-tabla th:first-child{text-align:left;position:sticky;left:0;z-index:1;min-width:0;width:19%;max-width:none;white-space:normal;background:white}
 .mensual-tabla thead th:first-child{background:#27313a;z-index:3}.mensual-tabla tbody tr:nth-child(even)>*{background:#f6f8fb}.mensual-tabla tbody tr:hover>*{background:#fff3e9}
 .mensual-tabla tfoot>*{font-weight:bold}.mensual-tabla tfoot th,.mensual-tabla tfoot td{background:#ffede0;border-top:2px solid #ff4b0a}.mensual-total{font-weight:bold;background:#faf5f0}
 .mensual-vacio{text-align:center!important;padding:30px!important;color:#63768b}.mensual-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -22,3 +22,10 @@
 
 .mensual-importe{display:block}.mensual-cantidad{display:block;font-size:11px;font-weight:400;color:#58697a;line-height:1.5;margin-top:4px}
 .mensual-valores{line-height:1.45}.mensual-importe{font-weight:inherit}.mensual-cantidad{font-size:10px;color:#71849a;margin-top:5px}
+
+/* Doce meses y total dentro del ancho disponible; solo desplazamiento vertical. */
+.mensual-tabla th,.mensual-tabla td{padding:12px 4px;white-space:normal;overflow-wrap:anywhere;line-height:1.4}
+.mensual-tabla td{font-size:clamp(9px,.66vw,12px)}
+.mensual-tabla thead th{font-size:clamp(9px,.65vw,11px)}
+.mensual-tabla tbody th{font-size:12px}
+.mensual-tabla .mensual-cantidad{font-size:clamp(8px,.56vw,10px)}
