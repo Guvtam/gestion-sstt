@@ -21,19 +21,4 @@
 @media(max-width:800px){.mensual-kpis{grid-template-columns:1fr}.mensual-main{padding:0 12px}.mensual-panel{padding:15px}.mensual-filtros>div{width:100%;max-width:none}.mensual-filtros select{width:100%}}
 
 .mensual-importe{display:block}.mensual-cantidad{display:block;font-size:11px;font-weight:400;color:#58697a;line-height:1.5;margin-top:4px}
-
-/* Mismo lenguaje visual del resumen del período: importe y cantidad separados. */
-.mensual-main{font-family:Arial,Helvetica,sans-serif}
-.mensual-tabla.ejecutivo-matriz{min-width:1750px}
-.mensual-tabla.ejecutivo-matriz th,.mensual-tabla.ejecutivo-matriz td{padding:16px 14px;vertical-align:middle}
-.mensual-tabla.ejecutivo-matriz thead th{background:#f1f1f1;color:#454545;font-size:11px;min-width:110px}
-.mensual-tabla.ejecutivo-matriz th:first-child{min-width:280px;max-width:390px;text-align:left}
-.mensual-tabla.ejecutivo-matriz thead th:first-child{background:#f1f1f1}
-.mensual-tabla.ejecutivo-matriz tbody th,.mensual-tabla.ejecutivo-matriz tbody td{background:white;font-size:12px}
-.mensual-tabla.ejecutivo-matriz tbody tr:hover>*{background:#fff8f3}
-.mensual-valores{display:flex;flex-direction:column;align-items:flex-end;gap:5px;min-width:96px;line-height:1.45}
-.mensual-tabla.ejecutivo-matriz .mensual-importe{display:block;font-size:13px;font-weight:600}
-.mensual-tabla.ejecutivo-matriz .mensual-cantidad{display:block;font-size:10px;color:#71849a;font-weight:400;margin:0;line-height:1.45}
-.mensual-tabla.ejecutivo-matriz .ejecutivo-celda-vacia strong{color:#90a1b5;font-weight:400}
-.mensual-tabla.ejecutivo-matriz tbody .mensual-total{background:#faf4f0}
-.mensual-tabla.ejecutivo-matriz tfoot th,.mensual-tabla.ejecutivo-matriz tfoot td{background:#fff0e8;border-top:2px solid #d66b3a}
+.mensual-valores{line-height:1.45}.mensual-importe{font-weight:inherit}.mensual-cantidad{font-size:10px;color:#71849a;margin-top:5px}

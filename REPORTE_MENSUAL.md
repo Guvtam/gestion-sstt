@@ -46,7 +46,7 @@ No descartar cambios de código ni configuraciones locales. Conservar el respald
 
 ```bash
 sudo systemctl stop sstt-prueba
-git fetch origin mejora/estilo-resumen-mensual
+git fetch origin mejora/conservar-diseno-mensual
 git switch --detach FETCH_HEAD
 python manage.py check --settings=config.settings_prueba
 python manage.py collectstatic --noinput --settings=config.settings_prueba
@@ -86,6 +86,6 @@ Validación adicional del filtro: 818 pruebas correctas (6 nuevas), sin migracio
 
 En modo monto, cada celda muestra el importe CLP y debajo su cantidad de servicios en tamaño menor. Incluye meses, total por fila y total general; también internos facturados si existen. La tabla de actividad interna y el modo cantidad mantienen solo cantidades. Los servicios de monto cero siguen contándose. Ambos datos se calculan del mismo conjunto filtrado y no agregan consultas SQL. Al actualizar en Raspberry, ejecutar collectstatic y copiar a Nginx como en los pasos anteriores, antes de reiniciar.
 
-### Ajuste visual según resumen del período
+### Presentación original conservada
 
-Celdas con monto destacado arriba y cantidad ODT pequeña y gris debajo, sin concatenar texto. Se reutiliza la clase ejecutivo-matriz del resumen existente como respaldo de estilos, con encabezados grises, importes cero atenuados y total destacado. Se conserva el desplazamiento horizontal para no comprimir los doce meses. Ejecutar collectstatic y copiar los estáticos al directorio Nginx; renovar con Ctrl+F5. No cambian datos ni cálculos.
+Se conservan el encabezado oscuro, colores alternos, tipografía, anchos y espaciado originales de las tablas mensuales. Solo se separa cada monto de su cantidad ODT, pequeña y gris debajo. Se retira la clase ejecutivo-matriz para evitar que sus estilos cambien toda la tabla. No se alteran filtros ni datos. Actualizar estáticos y renovar la página con Ctrl+F5.
