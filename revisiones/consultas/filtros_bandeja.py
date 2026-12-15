@@ -2,6 +2,7 @@
 from datetime import date
 from django.db.models import Q
 from .pagos import condicion_aprobada
+from .servicios import filtrar_servicios_equivalentes
 from ..dominio.filtros_bandeja import SIN_TECNICO_FILTRO
 
 def filtrar_disponibles(registros, *, filtros, servicios_seleccionados, campo_fecha):
@@ -10,15 +11,7 @@ def filtrar_disponibles(registros, *, filtros, servicios_seleccionados, campo_fe
 
     # Filtrar por servicios seleccionados.
     if servicios_seleccionados:
-        registros = registros.filter(
-            Q(
-                servicio_editado__isnull=True,
-                servicio__in=servicios_seleccionados,
-            )
-            | Q(
-                servicio_editado__in=servicios_seleccionados
-            )
-        )
+        registros = filtrar_servicios_equivalentes(registros, servicios_seleccionados)
 
     # Filtrar por fechas de finalización.
     for campo, operador in (
@@ -76,15 +69,7 @@ def filtrar_tabla(registros, *, filtros, servicios_seleccionados, contratistas_s
 
     # Servicios originales y corregidos.
     if servicios_seleccionados:
-        registros = registros.filter(
-            Q(
-                servicio_editado__isnull=True,
-                servicio__in=servicios_seleccionados,
-            )
-            | Q(
-                servicio_editado__in=servicios_seleccionados
-            )
-        )
+        registros = filtrar_servicios_equivalentes(registros, servicios_seleccionados)
 
     # Fechas de finalización.
     for campo, operador in (
