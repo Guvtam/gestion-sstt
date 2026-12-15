@@ -26,7 +26,7 @@ class MontoCantidadMatrizTests(SimpleTestCase):
 
     def test_render_cantidad_solo_y_monto_con_singular_plural_y_cero(self):
         for cantidad, etiqueta in ((0,"0 ODT"),(1,"1 ODT"),(3,"3 ODT")):
-            contexto={"celda":{"valor":0,"cantidad":cantidad},"medida":"monto"}
+            contexto={"celda":{"valor":0,"cantidad":cantidad},"medida":"todos"}
             html=render_to_string("revisiones/componentes/celda_mensual.html",contexto)
             self.assertIn("<div>$ 0</div>",html)
             self.assertIn('class="mensual-cantidad" style="display:block;font-size:10px;font-weight:400;color:#71849a;margin-top:3px;line-height:1.3">'+etiqueta+'</small>',html)
@@ -46,7 +46,7 @@ class MontoCantidadPaginaTests(TestCase):
         ODT.objects.filter(numero__in=[1,2,4]).update(cuenta_completa="FIR-1 - SAAM")
         ODT.objects.filter(numero=3).update(cuenta_completa="FIR-2 - OTRO")
         self.client.force_login(self.admin)
-        r=self.client.get(reverse("resumen_mensual"),{"anio":2026,"medida":"monto","cliente":"SAAM","servicio":"SERVICIO A"})
+        r=self.client.get(reverse("resumen_mensual"),{"anio":2026,"medida":"todos","cliente":"SAAM","servicio":"SERVICIO A"})
         self.assertEqual(r.status_code,200)
         tabla=r.context["reporte"]["contratistas"]
         self.assertEqual(tabla["total_celda"],{"valor":100,"cantidad":2})

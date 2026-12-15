@@ -48,6 +48,7 @@ def anios_disponibles():
 
 
 def consultar_resumen(anio, *, vision="periodo", medida="cantidad", servicio="", cliente=""):
+    medida = "monto" if medida == "todos" else medida
     base_historial = filtrar_cliente(FacturacionODT.objects.all(), cliente, historico=True)
     historial = _agrupar(base_historial,
         campo_fecha="facturacion__periodo__fecha_hasta" if vision == "periodo" else "odt__fecha_finalizacion",

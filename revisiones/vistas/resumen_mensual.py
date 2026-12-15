@@ -23,12 +23,12 @@ def resumen_mensual(request):
         anio = timezone.localdate().year
         errores.append("Selecciona un año entre 2000 y 2100.")
     vision = request.GET.get("vision", "periodo")
-    medida = request.GET.get("medida", "monto")
+    medida = request.GET.get("medida", "todos")
     if vision not in ("periodo", "calendario"):
         errores.append("Selecciona una visión válida.")
         vision = "periodo"
-    if medida not in ("monto", "cantidad"):
-        errores.append("Selecciona monto o cantidad.")
+    if medida not in ("todos", "monto", "cantidad"):
+        errores.append("Selecciona Todos, Montos o Cantidades.")
         medida = "monto"
     cliente = request.GET.get("cliente", "").strip()
     if cliente not in dict(CLIENTES_RESUMEN):
