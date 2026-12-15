@@ -1,0 +1,37 @@
+{% extends "revisiones/base_operativa.html" %}
+{% load static formato_sstt %}
+{% block titulo %}Resumen mensual · SSTT{% endblock %}
+{% block titulo_encabezado %}Resumen mensual{% endblock %}
+{% block subtitulo %}Servicios facturados, contratistas y actividad de técnicos internos{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'revisiones/resumen_mensual.css' %}?v=20261215-1">{% endblock %}
+{% block contenido %}
+<main class="mensual-main">
+  <section class="mensual-panel">
+    <form method="get" class="mensual-filtros" aria-label="Filtros del resumen mensual">
+      <div><label for="mensualAnio">Año</label><select id="mensualAnio" name="anio">{% for valor in anios %}<option value="{{ valor|stringformat:'d' }}" {% if valor == anio %}selected{% endif %}>{{ valor|stringformat:'d' }}</option>{% endfor %}</select></div>
+      <div><label for="mensualVision">Visión mensual</label><select id="mensualVision" name="vision"><option value="periodo" {% if vision == 'periodo' %}selected{% endif %}>Período facturado · 21 al 20</option><option value="calendario" {% if vision == 'calendario' %}selected{% endif %}>Mes calendario · finalización ODT</option></select></div>
+      <div><label for="mensualMedida">Mostrar</label><select id="mensualMedida" name="medida"><option value="monto" {% if medida == 'monto' %}selected{% endif %}>Monto facturado · CLP</option><option value="cantidad" {% if medida == 'cantidad' %}selected{% endif %}>Cantidad de servicios</option></select></div>
+      <div class="mensual-filtro-servicio"><label for="mensualServicio">Servicio</label><select id="mensualServicio" name="servicio"><option value="">Todos los servicios</option>{% for clave, nombre in reporte.opciones_servicio %}<option value="{{ clave }}" {% if clave == servicio %}selected{% endif %}>{{ nombre }}</option>{% endfor %}</select></div>
+      <button class="btn" type="submit">Aplicar filtros</button><a class="btn alt" href="{% url 'resumen_mensual' %}">Limpiar</a>
+    </form>
+    {% for error in errores %}<p role="alert" class="mensual-error">{{ error }}</p>{% endfor %}
+    <p class="mensual-nota">{% if vision == 'periodo' %}El mes corresponde al cierre del período facturado: noviembre representa 21/10 al 20/11. Los complementos se suman al período que regularizan. Los internos se agrupan por finalización del 21 al 20.{% else %}Cada ODT se agrupa por su fecha de finalización en horario de Chile, del primer al último día del mes. Un complemento puede aparecer en un mes distinto al período que regulariza.{% endif %}</p>
+    <p class="mensual-nota">Los montos y servicios facturados provienen del historial guardado. No equivalen a una confirmación de transferencia bancaria. El filtro de servicio se aplica a todas las tablas. Las cantidades cuentan ODT únicas, incluidos servicios sin cobro.</p>
+  </section>
+  {% if reporte %}
+  <section class="mensual-kpis" aria-label="Totales del año filtrado">
+    <article class="mensual-panel"><span>Importe facturado</span><strong>$ {{ reporte.monto_facturado|clp }}</strong><small>CLP · histórico guardado</small></article>
+    <article class="mensual-panel"><span>Servicios facturados</span><strong>{{ reporte.cantidad_facturada|clp }}</strong><small>ODT únicas</small></article>
+    <article class="mensual-panel"><span>Servicios internos realizados</span><strong>{{ reporte.internos.total|clp }}</strong><small>ODT finalizadas · actividad operativa</small></article>
+  </section>
+  {% if reporte.sin_finalizacion %}<p role="status" class="mensual-error">Hay {{ reporte.sin_finalizacion }} ODT facturadas en períodos de este año sin fecha de finalización. No pueden ubicarse en el calendario; consúltalas en la visión por período.</p>{% endif %}
+  {% include "revisiones/componentes/tabla_mensual.html" with tabla=reporte.servicios titulo="Servicios facturados por mes" descripcion="Servicios y montos registrados en el historial, incluidos los complementos. Total general de facturación." columnas=reporte.columnas medida=medida only %}
+  {% include "revisiones/componentes/tabla_mensual.html" with tabla=reporte.contratistas titulo="Contratistas por mes" descripcion="Contratistas externos y otros prestadores facturados. Las requisiciones del mismo contratista se suman sin duplicar sus ODT." columnas=reporte.columnas medida=medida only %}
+  {% if reporte.internos_facturados.filas %}
+  {% include "revisiones/componentes/tabla_mensual.html" with tabla=reporte.internos_facturados titulo="Registros facturados a técnicos internos" descripcion="Estos importes forman parte del total de servicios facturados y se separan de los contratistas externos." columnas=reporte.columnas medida=medida only %}
+  {% endif %}
+  {% include "revisiones/componentes/tabla_mensual.html" with tabla=reporte.internos titulo="Servicios realizados por técnicos internos" descripcion="Cantidad de ODT finalizadas, facturadas o no, con responsable T. INTERNO. Esta tabla muestra actividad y no se suma a los totales facturados." columnas=reporte.columnas medida="cantidad" only %}
+  {% endif %}
+</main>
+{% endblock %}
+{% block scripts %}<script src="{% static 'revisiones/tablas_desplazables.js' %}" defer></script>{% endblock %}

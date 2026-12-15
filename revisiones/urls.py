@@ -1,5 +1,6 @@
 
 from django.urls import path
+from .vistas.resumen_mensual import resumen_mensual
 from .vistas.complementos import facturacion_complementaria
 
 from .vistas import bandeja, odt, operaciones_odt, cuentas, correcciones
@@ -18,6 +19,7 @@ from .historial_requisiciones import historial_requisiciones
 
 
 urlpatterns = [
+    path("resumen-mensual/", resumen_mensual, name="resumen_mensual"),
     path("facturacion/<int:facturacion_id>/complemento/", facturacion_complementaria, name="facturacion_complementaria"),
     path("informes/periodos-facturados.pdf", informe_periodos_pdf, name="informe_periodos_pdf"),
     path("reabrir-rechazo/", operaciones_odt.reabrir_rechazo, name="reabrir_rechazo"),
