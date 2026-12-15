@@ -1,0 +1,58 @@
+{% extends "revisiones/base_operativa.html" %}
+{% load static formato_sstt %}
+{% block titulo %}Cumplimiento SLA por coordinador · SSTT{% endblock %}
+{% block titulo_encabezado %}Cumplimiento SLA por coordinador{% endblock %}
+{% block subtitulo %}Comparación real y ajustada por justificaciones · B2B y B2C{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'revisiones/sla_coordinadores.css' %}?v=1">{% endblock %}
+{% block contenido %}
+<main class="sla-main">
+  <section class="sla-panel">
+    <form method="get" class="sla-filtros" aria-label="Filtros de cumplimiento SLA">
+      <div><label for="slaDesde">Finalización desde</label><input id="slaDesde" type="date" name="desde" value="{{ desde }}" required></div>
+      <div><label for="slaHasta">Finalización hasta</label><input id="slaHasta" type="date" name="hasta" value="{{ hasta }}" required></div>
+      <div><label for="slaCoordinador">Coordinador</label><select id="slaCoordinador" name="coordinador"><option value="">Todos</option>{% for c in reporte.opciones_coordinador %}<option value="{{ c.usuario }}" {% if c.usuario == coordinador %}selected{% endif %}>{{ c.nombre }}</option>{% endfor %}</select></div>
+      <div><label for="slaTipo">Tipo de cliente</label><select id="slaTipo" name="tipo_cliente"><option value="">Todos</option><option value="B2B" {% if tipo_cliente == 'B2B' %}selected{% endif %}>B2B</option><option value="B2C" {% if tipo_cliente == 'B2C' %}selected{% endif %}>B2C</option><option value="SIN_CLASIFICAR" {% if tipo_cliente == 'SIN_CLASIFICAR' %}selected{% endif %}>Sin clasificar</option></select></div>
+      <div><label for="slaJustificacion">Marcas de justificación</label><select id="slaJustificacion" name="justificacion"><option value="">Todas las ODT</option><option value="con" {% if justificacion == 'con' %}selected{% endif %}>Con LOG / CLI / REQ / COM</option><option value="sin" {% if justificacion == 'sin' %}selected{% endif %}>Sin LOG / CLI / REQ / COM</option></select></div>
+      <div class="sla-servicios"><label id="slaServiciosEtiqueta">Servicios · incluye preventivos</label><input type="hidden" name="servicios_filtrados" value="1">
+        <details class="multi" data-mensual-servicios><summary aria-labelledby="slaServiciosEtiqueta slaServiciosResumen"><span id="slaServiciosResumen" data-servicios-resumen>{{ servicios_seleccionados|length }} servicios seleccionados</span></summary>
+          <div class="multi-panel"><input type="search" data-servicios-buscar placeholder="Buscar servicio..." aria-label="Buscar servicio"><div class="multi-options">{% for s in opciones_servicio %}<label class="multi-option"><input type="checkbox" name="servicios" value="{{ s }}" {% if s in servicios_seleccionados %}checked{% endif %}><span>{% if s == '__SIN_SERVICIO__' %}Sin servicio{% else %}{{ s }}{% endif %}</span></label>{% endfor %}<p data-servicios-sin-resultados hidden>No hay servicios que coincidan.</p></div><div class="multi-footer"><span data-servicios-contador aria-live="polite">{{ servicios_seleccionados|length }} seleccionados</span><button type="button" data-servicios-limpiar>Limpiar</button><button type="submit">Aplicar</button></div></div>
+        </details>
+      </div>
+      <button class="btn" type="submit">Aplicar filtros</button><a class="btn alt" href="{% url 'sla_coordinadores' %}">Limpiar filtros</a>
+    </form>
+    <p class="sla-nota"><strong>SLA real:</strong> hasta 48 horas corridas entre creación y finalización, inclusive. <strong>SLA ajustado:</strong> suma las ODT fuera de plazo con un código independiente LOG, CLI, REQ o COM en las observaciones. Mantiene el mismo total de ODT evaluables.</p>
+    <p class="sla-nota">B2B/B2C utiliza la clasificación actual de la cuenta, con la misma regla del sistema. Las fechas inválidas se muestran en “Revisar” y se excluyen de ambos porcentajes. Se incluyen todas las ODT finalizadas del período y servicios elegidos, estén facturadas o no.</p>
+    {% for error in errores %}<p class="sla-error" role="alert">{{ error }}</p>{% endfor %}
+  </section>
+  {% if reporte %}
+  <section class="sla-kpis" aria-label="Indicadores SLA">
+    <article class="sla-panel"><span>ODT analizadas</span><strong>{{ reporte.total.total|clp }}</strong><small>{{ reporte.total.evaluables|clp }} evaluables</small></article>
+    <article class="sla-panel"><span>SLA real · sin ajuste</span><strong>{% if reporte.total.porcentaje_real != None %}{{ reporte.total.porcentaje_real|floatformat:2 }}%{% else %}—{% endif %}</strong><small>{{ reporte.total.cumple|clp }} cumplen en 48 h</small></article>
+    <article class="sla-panel"><span>SLA ajustado · con justificaciones</span><strong>{% if reporte.total.porcentaje_ajustado != None %}{{ reporte.total.porcentaje_ajustado|floatformat:2 }}%{% else %}—{% endif %}</strong><small>{{ reporte.total.cumple_ajustado|clp }} cumplen en la evaluación ajustada</small></article>
+    <article class="sla-panel"><span>Fuera de 48 h · justificadas</span><strong>{{ reporte.total.fuera_justificada|clp }}</strong><small>Se incorporan al cumplimiento ajustado</small></article>
+    <article class="sla-panel"><span>Fuera de 48 h · sin justificar</span><strong>{{ reporte.total.fuera_sin_justificacion|clp }}</strong><small>No cumplen en ninguna evaluación</small></article>
+    <article class="sla-panel"><span>Revisar fechas</span><strong>{{ reporte.total.revisar|clp }}</strong><small>Sin datos o finalización anterior a creación</small></article>
+  </section>
+  <section class="sla-panel">
+    <h2>Cumplimiento por coordinador</h2><p class="sla-nota">Dos evaluaciones de las mismas ODT. El ajuste por justificación no cambia las fechas originales.</p>
+    {% include "revisiones/componentes/tabla_sla_coordinadores.html" with filas=reporte.coordinadores total=reporte.total nombre_total="Total general" only %}
+    {% include "revisiones/componentes/grafico_sla_coordinadores.html" with filas=reporte.coordinadores only %}
+  </section>
+  <section class="sla-panel">
+    <h2>B2B y B2C · con y sin justificaciones</h2>
+    {% include "revisiones/componentes/tabla_sla_coordinadores.html" with filas=reporte.tipos total=reporte.total nombre_total="Total general" only %}
+    {% include "revisiones/componentes/grafico_sla_coordinadores.html" with filas=reporte.tipos only %}
+  </section>
+  <section class="sla-panel">
+    <h2>Motivos de justificación</h2><p class="sla-nota">Una ODT puede contener varios códigos. Los motivos pueden superponerse; cada ODT cuenta una sola vez en el cumplimiento ajustado.</p>
+    <div class="sla-motivos">{% for motivo in reporte.motivos %}<article><b>{{ motivo.codigo }} · {{ motivo.nombre }}</b><strong>{{ motivo.fuera|clp }}</strong><span>ODT fuera de plazo justificadas</span><small>{{ motivo.total|clp }} ODT con esta marca en total</small></article>{% endfor %}</div>
+  </section>
+  <section class="sla-panel">
+    <h2>Detalle de ODT</h2><p class="sla-nota">{{ reporte.total.total|clp }} ODT · página {{ pagina.number }} de {{ pagina.paginator.num_pages }}. Las observaciones permiten verificar los códigos detectados.</p>
+    <div class="sla-tabla-wrap"><table class="sla-tabla sla-detalle"><thead><tr><th>ODT</th><th>Coordinador</th><th>Cuenta / tipo</th><th>Servicio</th><th>Creación</th><th>Finalización</th><th>Tiempo</th><th>SLA real</th><th>Justificación</th><th>Observaciones</th></tr></thead><tbody>{% for o in pagina %}<tr><td><a href="{% url 'detalle' o.numero %}" target="_blank" rel="noopener">{{ o.numero|stringformat:'d' }}</a></td><td>{{ o.coordinador }}</td><td>{{ o.cuenta }}<small>{{ o.tipo_cliente }}</small></td><td>{{ o.servicio }}</td><td>{{ o.creacion|date:'d/m/Y H:i'|default:'Sin fecha' }}</td><td>{{ o.finalizacion|date:'d/m/Y H:i'|default:'Sin fecha' }}</td><td>{{ o.duracion|tiempo_sla|default:'Revisar' }}</td><td>{% if o.estado == 'CUMPLE' %}<span class="sla-etiqueta sla-bien">Cumple 48 h</span>{% elif o.estado == 'NO_CUMPLE' %}<span class="sla-etiqueta sla-fuera">Fuera de 48 h</span>{% else %}<span class="sla-etiqueta">Revisar fechas</span>{% endif %}</td><td>{% for codigo in o.motivos %}<span class="sla-etiqueta">{{ codigo }}</span>{% empty %}Sin códigos{% endfor %}{% if o.fuera_justificada %}<small>Cumple en evaluación ajustada</small>{% endif %}</td><td class="sla-observaciones">{{ o.observaciones|default:'Sin observaciones' }}</td></tr>{% empty %}<tr><td colspan="10">No hay ODT para los filtros seleccionados.</td></tr>{% endfor %}</tbody></table></div>
+    <nav class="sla-paginacion" aria-label="Páginas del detalle">{% if pagina.has_previous %}<a class="btn alt" href="?{{ querystring }}&amp;page={{ pagina.previous_page_number }}">Anterior</a>{% endif %}<span>Página {{ pagina.number }}</span>{% if pagina.has_next %}<a class="btn alt" href="?{{ querystring }}&amp;page={{ pagina.next_page_number }}">Siguiente</a>{% endif %}</nav>
+  </section>
+  {% endif %}
+</main>
+{% endblock %}
+{% block scripts %}<script src="{% static 'revisiones/mensual_servicios.js' %}" defer></script>{% endblock %}

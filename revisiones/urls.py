@@ -1,5 +1,6 @@
 
 from django.urls import path
+from .vistas.sla_coordinadores import sla_coordinadores
 from .vistas.resumen_mensual import resumen_mensual
 from .vistas.complementos import facturacion_complementaria
 
@@ -19,6 +20,7 @@ from .historial_requisiciones import historial_requisiciones
 
 
 urlpatterns = [
+    path("sla-coordinadores/", sla_coordinadores, name="sla_coordinadores"),
     path("resumen-mensual/", resumen_mensual, name="resumen_mensual"),
     path("facturacion/<int:facturacion_id>/complemento/", facturacion_complementaria, name="facturacion_complementaria"),
     path("informes/periodos-facturados.pdf", informe_periodos_pdf, name="informe_periodos_pdf"),
