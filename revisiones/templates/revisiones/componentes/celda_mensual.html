@@ -1,1 +1,1 @@
-{% load formato_sstt %}{% if medida == 'monto' %}<span class="mensual-importe">$ {{ celda.valor|clp }}</span><small class="mensual-cantidad">{{ celda.cantidad|clp }} servicio{{ celda.cantidad|pluralize:"s" }}</small>{% else %}{{ celda.valor|clp }}{% endif %}
+{% load formato_sstt %}{% if medida == 'monto' %}<div class="mensual-valores{% if not celda.valor %} ejecutivo-celda-vacia{% endif %}"><strong class="mensual-importe">$ {{ celda.valor|clp }}</strong><small class="mensual-cantidad">{{ celda.cantidad|clp }} ODT</small></div>{% else %}{{ celda.valor|clp }}{% endif %}

@@ -25,10 +25,11 @@ class MontoCantidadMatrizTests(SimpleTestCase):
         self.assertEqual(uno["celdas"][11], {"valor":0,"cantidad":0})
 
     def test_render_cantidad_solo_y_monto_con_singular_plural_y_cero(self):
-        for cantidad, etiqueta in ((0,"0 servicios"),(1,"1 servicio"),(3,"3 servicios")):
+        for cantidad, etiqueta in ((0,"0 ODT"),(1,"1 ODT"),(3,"3 ODT")):
             contexto={"celda":{"valor":0,"cantidad":cantidad},"medida":"monto"}
             html=render_to_string("revisiones/componentes/celda_mensual.html",contexto)
-            self.assertIn('$ 0',html)
+            self.assertIn('<strong class="mensual-importe">$ 0</strong>',html)
+            self.assertIn('<div class="mensual-valores ejecutivo-celda-vacia">',html)
             self.assertIn('class="mensual-cantidad">'+etiqueta+'</small>',html)
             contexto["medida"]="cantidad"
             self.assertNotIn('<small',render_to_string("revisiones/componentes/celda_mensual.html",contexto))
@@ -50,7 +51,7 @@ class MontoCantidadPaginaTests(TestCase):
         self.assertEqual(r.status_code,200)
         tabla=r.context["reporte"]["contratistas"]
         self.assertEqual(tabla["total_celda"],{"valor":100,"cantidad":2})
-        self.assertContains(r,'class="mensual-cantidad">2 servicios</small>',count=8)
+        self.assertContains(r,'class="mensual-cantidad">2 ODT</small>',count=8)
         self.assertEqual(r.context["reporte"]["internos"]["total"],1)
         interna=r.content.decode().split('Servicios realizados por técnicos internos</h2>',1)[1]
         self.assertNotIn('class="mensual-cantidad"',interna)
