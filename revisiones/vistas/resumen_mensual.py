@@ -34,12 +34,15 @@ def resumen_mensual(request):
     if cliente not in dict(CLIENTES_RESUMEN):
         errores.append("Selecciona un cliente o segmento válido.")
     servicio = request.GET.get("servicio", "").strip()
-    datos = consultar_resumen(anio, vision=vision, medida=medida, servicio=servicio, cliente=cliente) if not errores else None
-    if datos is not None and servicio and servicio not in dict(datos["opciones_servicio"]):
-        errores.append("El servicio seleccionado no tiene registros en este año y visión.")
+    servicios = (request.GET.getlist("servicios") if "servicios_filtrados" in request.GET or "servicios" in request.GET else None)
+    datos = consultar_resumen(anio, vision=vision, medida=medida, servicio=servicio, cliente=cliente, servicios=servicios) if not errores else None
+    seleccionados = datos["servicios_seleccionados"] if datos is not None else []
+    if datos is not None and set(seleccionados) - dict(datos["opciones_servicio"]).keys():
+        errores.append("Algún servicio seleccionado no tiene registros en este año, cliente y visión.")
     return render(request, "revisiones/resumen_mensual.html", {
         "reporte": datos, "errores": errores, "anio": anio,
         "anios": sorted(set(anios_disponibles()) | {anio}, reverse=True),
         "vision": vision, "medida": medida, "servicio": servicio,
         "cliente": cliente, "clientes": CLIENTES_RESUMEN,
+        "servicios_seleccionados": seleccionados,
     })

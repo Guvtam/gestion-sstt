@@ -3,7 +3,7 @@
 {% block titulo %}Resumen mensual · SSTT{% endblock %}
 {% block titulo_encabezado %}Resumen mensual{% endblock %}
 {% block subtitulo %}Servicios facturados, contratistas y actividad de técnicos internos{% endblock %}
-{% block estilos %}<link rel="stylesheet" href="{% static 'revisiones/resumen_mensual.css' %}?v=pr110-cantidad-1">{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'revisiones/resumen_mensual.css' %}?v=servicios-multiple-1">{% endblock %}
 {% block contenido %}
 <main class="mensual-main">
   <section class="mensual-panel">
@@ -12,7 +12,21 @@
       <div><label for="mensualVision">Visión mensual</label><select id="mensualVision" name="vision"><option value="periodo" {% if vision == 'periodo' %}selected{% endif %}>Período facturado · 21 al 20</option><option value="calendario" {% if vision == 'calendario' %}selected{% endif %}>Mes calendario · finalización ODT</option></select></div>
       <div><label for="mensualMedida">Mostrar</label><select id="mensualMedida" name="medida"><option value="todos" {% if medida == 'todos' %}selected{% endif %}>Todos · montos y cantidades</option><option value="monto" {% if medida == 'monto' %}selected{% endif %}>Montos facturados · CLP</option><option value="cantidad" {% if medida == 'cantidad' %}selected{% endif %}>Cantidades de servicios</option></select></div>
       <div><label for="mensualCliente">Cliente / segmento</label><select id="mensualCliente" name="cliente">{% for clave, nombre in clientes %}<option value="{{ clave }}" {% if clave == cliente %}selected{% endif %}>{{ nombre }}</option>{% endfor %}</select></div>
-      <div class="mensual-filtro-servicio"><label for="mensualServicio">Servicio</label><select id="mensualServicio" name="servicio"><option value="">Todos los servicios</option>{% for clave, nombre in reporte.opciones_servicio %}<option value="{{ clave }}" {% if clave == servicio %}selected{% endif %}>{{ nombre }}</option>{% endfor %}</select></div>
+      <div class="mensual-filtro-servicio">
+        <label id="mensualServiciosEtiqueta">Servicios</label>
+        <input type="hidden" name="servicios_filtrados" value="1">
+        <details class="multi" data-mensual-servicios>
+          <summary aria-labelledby="mensualServiciosEtiqueta mensualServiciosResumen"><span id="mensualServiciosResumen" data-servicios-resumen>{{ servicios_seleccionados|length }} servicios seleccionados</span></summary>
+          <div class="multi-panel">
+            <input type="search" data-servicios-buscar placeholder="Buscar servicio..." aria-label="Buscar servicio">
+            <div class="multi-options">
+              {% for clave, nombre in reporte.opciones_servicio %}<label class="multi-option"><input type="checkbox" name="servicios" value="{{ clave }}" {% if clave in servicios_seleccionados %}checked{% endif %}><span>{{ nombre }}</span></label>{% endfor %}
+              <p data-servicios-sin-resultados hidden>No hay servicios que coincidan.</p>
+            </div>
+            <div class="multi-footer"><span data-servicios-contador aria-live="polite">{{ servicios_seleccionados|length }} seleccionados</span><button type="button" data-servicios-limpiar>Limpiar</button><button type="submit">Aplicar</button></div>
+          </div>
+        </details>
+      </div>
       <button class="btn" type="submit">Aplicar filtros</button><a class="btn alt" href="{% url 'resumen_mensual' %}">Limpiar</a>
     </form>
     {% for error in errores %}<p role="alert" class="mensual-error">{{ error }}</p>{% endfor %}
@@ -35,4 +49,4 @@
   {% endif %}
 </main>
 {% endblock %}
-{% block scripts %}<script src="{% static 'revisiones/tablas_desplazables.js' %}" defer></script>{% endblock %}
+{% block scripts %}<script src="{% static 'revisiones/mensual_servicios.js' %}" defer></script><script src="{% static 'revisiones/tablas_desplazables.js' %}" defer></script>{% endblock %}
