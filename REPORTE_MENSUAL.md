@@ -46,7 +46,7 @@ No descartar cambios de código ni configuraciones locales. Conservar el respald
 
 ```bash
 sudo systemctl stop sstt-prueba
-git fetch origin mejora/filtro-cliente-resumen-mensual
+git fetch origin mejora/montos-cantidades-resumen-mensual
 git switch --detach FETCH_HEAD
 python manage.py check --settings=config.settings_prueba
 python manage.py collectstatic --noinput --settings=config.settings_prueba
@@ -81,3 +81,7 @@ B2B/B2C usa la clasificación local actual guardada en la ODT, igual que los fil
 Preventivos y Renovación utilizan las categorías existentes de servicios. Al combinarlas con un servicio incompatible, el reporte muestra cero. El filtro no escribe datos ni altera permisos.
 
 Validación adicional del filtro: 818 pruebas correctas (6 nuevas), sin migraciones pendientes. Windows no fue modificado.
+
+## Monto y cantidad en una celda
+
+En modo monto, cada celda muestra el importe CLP y debajo su cantidad de servicios en tamaño menor. Incluye meses, total por fila y total general; también internos facturados si existen. La tabla de actividad interna y el modo cantidad mantienen solo cantidades. Los servicios de monto cero siguen contándose. Ambos datos se calculan del mismo conjunto filtrado y no agregan consultas SQL. Al actualizar en Raspberry, ejecutar collectstatic y copiar a Nginx como en los pasos anteriores, antes de reiniciar.

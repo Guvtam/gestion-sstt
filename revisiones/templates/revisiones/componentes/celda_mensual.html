@@ -1,0 +1,1 @@
+{% load formato_sstt %}{% if medida == 'monto' %}<span class="mensual-importe">$ {{ celda.valor|clp }}</span><small class="mensual-cantidad">{{ celda.cantidad|clp }} servicio{{ celda.cantidad|pluralize:"s" }}</small>{% else %}{{ celda.valor|clp }}{% endif %}
