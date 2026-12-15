@@ -3,7 +3,7 @@
 {% block titulo %}Resumen mensual · SSTT{% endblock %}
 {% block titulo_encabezado %}Resumen mensual{% endblock %}
 {% block subtitulo %}Servicios facturados, contratistas y actividad de técnicos internos{% endblock %}
-{% block estilos %}<link rel="stylesheet" href="{% static 'revisiones/resumen_mensual.css' %}?v=20261215-5">{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'revisiones/resumen_mensual.css' %}?v=pr110-cantidad-1">{% endblock %}
 {% block contenido %}
 <main class="mensual-main">
   <section class="mensual-panel">
@@ -35,4 +35,4 @@
   {% endif %}
 </main>
 {% endblock %}
-
+{% block scripts %}<script src="{% static 'revisiones/tablas_desplazables.js' %}" defer></script>{% endblock %}

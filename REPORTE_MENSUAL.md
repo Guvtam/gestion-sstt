@@ -46,7 +46,7 @@ No descartar cambios de código ni configuraciones locales. Conservar el respald
 
 ```bash
 sudo systemctl stop sstt-prueba
-git fetch origin mejora/resumen-sin-barra-horizontal
+git fetch origin mejora/pr110-solo-cantidad
 git switch --detach FETCH_HEAD
 python manage.py check --settings=config.settings_prueba
 python manage.py collectstatic --noinput --settings=config.settings_prueba
@@ -93,3 +93,7 @@ Se conservan el encabezado oscuro, colores alternos, tipografía, anchos y espac
 ### Sin barra horizontal
 
 Las tablas mensuales ajustan doce meses y total al ancho disponible, con primera columna de ancho proporcional y celdas adaptables. Se mantiene únicamente el desplazamiento vertical y se retiran las barras horizontales superior/inferior y su script en esta página. En pantallas estrechas los textos pueden ocupar varias líneas. No se ocultan meses ni totales; no cambian cálculos ni filtros. Requiere actualizar estáticos y Ctrl+F5.
+
+## Diseño PR110 con cantidad añadida
+
+Se restaura exactamente la hoja de estilos del PR110, sin modificar colores, anchos, tipografía ni barras. Solo cambia el contenido de las celdas monetarias: monto y debajo cantidad ODT pequeña y gris. La cantidad lleva estilo local para que no aparezca concatenada por caché de CSS. El modo cantidad y la actividad interna se conservan. Requiere actualizar estáticos y reiniciar.

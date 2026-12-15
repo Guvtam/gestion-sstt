@@ -1,9 +1,10 @@
 {% load formato_sstt %}
 <section class="mensual-panel mensual-seccion">
-  <div class="mensual-titulo"><h2>{{ titulo }}</h2><span class="mensual-unidad">{% if medida == 'monto' %}Monto · CLP y servicios{% else %}Cantidad de servicios{% endif %}</span></div>
+  <div class="mensual-titulo"><h2>{{ titulo }}</h2><span class="mensual-unidad">{% if medida == 'monto' %}Monto · CLP{% else %}Cantidad de servicios{% endif %}</span></div>
   <p class="mensual-nota">{{ descripcion }}</p>
-  <div>
-    <div class="mensual-tabla-wrap" tabindex="0" role="region" aria-label="{{ titulo }}">
+  <div data-tabla-desplazable>
+    <div class="mensual-scroll-superior" data-scroll-superior tabindex="0" role="region" aria-label="Desplazamiento superior: {{ titulo }}"><div></div></div>
+    <div class="mensual-tabla-wrap" data-scroll-tabla tabindex="0" role="region" aria-label="{{ titulo }}">
       <table class="mensual-tabla">
         <caption class="mensual-sr">{{ titulo }} · {% if medida == 'monto' %}CLP{% else %}cantidad{% endif %}</caption>
         <thead><tr><th scope="col">Servicio / responsable</th>{% for mes in columnas %}<th scope="col">{{ mes.nombre }}</th>{% endfor %}<th scope="col">Total</th></tr></thead>
