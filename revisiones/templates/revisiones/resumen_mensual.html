@@ -27,7 +27,7 @@
   </section>
   {% if reporte.sin_finalizacion %}<p role="status" class="mensual-error">Hay {{ reporte.sin_finalizacion }} ODT facturadas en períodos de este año sin fecha de finalización. No pueden ubicarse en el calendario; consúltalas en la visión por período.</p>{% endif %}
   {% include "revisiones/componentes/tabla_mensual.html" with tabla=reporte.servicios titulo="Servicios facturados por mes" descripcion="Servicios y montos registrados en el historial, incluidos los complementos. Total general de facturación." columnas=reporte.columnas medida=medida only %}
-  {% include "revisiones/componentes/tabla_mensual.html" with tabla=reporte.contratistas titulo="Contratistas por mes" descripcion="Contratistas externos y otros prestadores facturados. Las requisiciones del mismo contratista se suman sin duplicar sus ODT." columnas=reporte.columnas medida=medida only %}
+  {% include "revisiones/componentes/tabla_mensual.html" with tabla=reporte.contratistas sin_limite=True titulo="Contratistas por mes" descripcion="Contratistas externos y otros prestadores facturados. Las requisiciones del mismo contratista se suman sin duplicar sus ODT." columnas=reporte.columnas medida=medida only %}
   {% if reporte.internos_facturados.filas %}
   {% include "revisiones/componentes/tabla_mensual.html" with tabla=reporte.internos_facturados titulo="Registros facturados a técnicos internos" descripcion="Estos importes forman parte del total de servicios facturados y se separan de los contratistas externos." columnas=reporte.columnas medida=medida only %}
   {% endif %}
