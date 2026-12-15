@@ -46,7 +46,7 @@ No descartar cambios de código ni configuraciones locales. Conservar el respald
 
 ```bash
 sudo systemctl stop sstt-prueba
-git fetch origin mejora/conservar-diseno-mensual
+git fetch origin mejora/resumen-sin-barra-horizontal
 git switch --detach FETCH_HEAD
 python manage.py check --settings=config.settings_prueba
 python manage.py collectstatic --noinput --settings=config.settings_prueba
@@ -89,3 +89,7 @@ En modo monto, cada celda muestra el importe CLP y debajo su cantidad de servici
 ### Presentación original conservada
 
 Se conservan el encabezado oscuro, colores alternos, tipografía, anchos y espaciado originales de las tablas mensuales. Solo se separa cada monto de su cantidad ODT, pequeña y gris debajo. Se retira la clase ejecutivo-matriz para evitar que sus estilos cambien toda la tabla. No se alteran filtros ni datos. Actualizar estáticos y renovar la página con Ctrl+F5.
+
+### Sin barra horizontal
+
+Las tablas mensuales ajustan doce meses y total al ancho disponible, con primera columna de ancho proporcional y celdas adaptables. Se mantiene únicamente el desplazamiento vertical y se retiran las barras horizontales superior/inferior y su script en esta página. En pantallas estrechas los textos pueden ocupar varias líneas. No se ocultan meses ni totales; no cambian cálculos ni filtros. Requiere actualizar estáticos y Ctrl+F5.
