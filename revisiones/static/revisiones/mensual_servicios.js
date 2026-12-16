@@ -24,6 +24,12 @@
       cajas.forEach(caja => { caja.checked = false; });
       actualizar();
     });
+    const seleccionar = detalle.querySelector('[data-servicios-seleccionar]');
+    if (seleccionar) seleccionar.addEventListener('click', () => {
+      actualizar();
+      detalle.open = false;
+      detalle.querySelector('summary').focus();
+    });
     detalle.addEventListener('keydown', evento => {
       if (evento.key === 'Escape') { detalle.open = false; detalle.querySelector('summary').focus(); }
     });

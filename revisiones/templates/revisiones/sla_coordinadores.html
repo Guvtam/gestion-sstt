@@ -15,7 +15,7 @@
       <div><label for="slaJustificacion">Marcas de justificación</label><select id="slaJustificacion" name="justificacion"><option value="">Todas las ODT</option><option value="con" {% if justificacion == 'con' %}selected{% endif %}>Con LOG / CLI / REQ / COM</option><option value="sin" {% if justificacion == 'sin' %}selected{% endif %}>Sin LOG / CLI / REQ / COM</option></select></div>
       <div class="sla-servicios"><label id="slaServiciosEtiqueta">Servicios · incluye preventivos</label><input type="hidden" name="servicios_filtrados" value="1">
         <details class="multi" data-mensual-servicios><summary aria-labelledby="slaServiciosEtiqueta slaServiciosResumen"><span id="slaServiciosResumen" data-servicios-resumen>{{ servicios_seleccionados|length }} servicios seleccionados</span></summary>
-          <div class="multi-panel"><input type="search" data-servicios-buscar placeholder="Buscar servicio..." aria-label="Buscar servicio"><div class="multi-options">{% for s in opciones_servicio %}<label class="multi-option"><input type="checkbox" name="servicios" value="{{ s }}" {% if s in servicios_seleccionados %}checked{% endif %}><span>{% if s == '__SIN_SERVICIO__' %}Sin servicio{% else %}{{ s }}{% endif %}</span></label>{% endfor %}<p data-servicios-sin-resultados hidden>No hay servicios que coincidan.</p></div><div class="multi-footer"><span data-servicios-contador aria-live="polite">{{ servicios_seleccionados|length }} seleccionados</span><button type="button" data-servicios-limpiar>Limpiar</button><button type="submit">Aplicar</button></div></div>
+          <div class="multi-panel"><input type="search" data-servicios-buscar placeholder="Buscar servicio..." aria-label="Buscar servicio"><div class="multi-options">{% for s in opciones_servicio %}<label class="multi-option"><input type="checkbox" name="servicios" value="{{ s }}" {% if s in servicios_seleccionados %}checked{% endif %}><span>{% if s == '__SIN_SERVICIO__' %}Sin servicio{% else %}{{ s }}{% endif %}</span></label>{% endfor %}<p data-servicios-sin-resultados hidden>No hay servicios que coincidan.</p></div><div class="multi-footer"><span data-servicios-contador aria-live="polite">{{ servicios_seleccionados|length }} seleccionados</span><button type="button" data-servicios-limpiar>Limpiar</button><button type="button" data-servicios-seleccionar>Seleccionar</button></div></div>
         </details>
       </div>
       <button class="btn" type="submit">Aplicar filtros</button><a class="btn alt" href="{% url 'sla_coordinadores' %}">Limpiar filtros</a>
@@ -58,4 +58,4 @@
   {% endif %}
 </main>
 {% endblock %}
-{% block scripts %}<script src="{% static 'revisiones/mensual_servicios.js' %}" defer></script>{% endblock %}
+{% block scripts %}<script src="{% static 'revisiones/mensual_servicios.js' %}?v=seleccionar-1" defer></script>{% endblock %}
