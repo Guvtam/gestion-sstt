@@ -39,7 +39,7 @@ class UsuariosCalendarioTests(TestCase):
         self.assertEqual(calendario.context["disponibles_mes"], 0)
         self.assertNotContains(calendario, "Cuenta protegida")
         self.assertEqual(servicios.json(), {"servicios":[]})
-        self.assertEqual(contratistas.json(), {"contratistas":[]})
+        self.assertEqual(contratistas.json(), {"contratistas":["__SIN_TECNICO__"]})
 
     def test_vinculo_inactivo_o_desconocido_no_muestra_odt_y_no_permite_operaciones(self):
         usuario = self.usuario("coordinador_nuevo", "Coordinador")

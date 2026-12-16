@@ -32,7 +32,7 @@ class MejorasBandejaTests(TestCase):
 
     def test_todos_los_contratistas_marcados_por_defecto(self):
         context = self.bandeja()
-        self.assertEqual(context["contratistas_seleccionados"], ["Contratista A", "Contratista B"])
+        self.assertEqual(context["contratistas_seleccionados"], ["Contratista A", "Contratista B", "__SIN_TECNICO__"])
         self.assertEqual(len(context["registros"]), 2)
 
     def test_deseleccionar_uno_o_todos_se_conserva(self):

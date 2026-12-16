@@ -90,9 +90,9 @@ class ConsultasBandejaTests(TestCase):
                 self.assertFalse(self.filtrar(numero_exacto=numero).exists())
         self.assertEqual(list(self.filtrar(numero_exacto="0001").values_list("numero",flat=True)),[1])
 
-    def test_sin_tecnico_solo_se_admite_en_creacion(self):
+    def test_sin_tecnico_se_admite_en_pagos_y_creacion(self):
         ODT.objects.filter(numero=2).update(contratista="")
-        self.assertFalse(self.filtrar(contratistas_seleccionados=[SIN_TECNICO_FILTRO]).exists())
+        self.assertEqual(list(self.filtrar(contratistas_seleccionados=[SIN_TECNICO_FILTRO]).values_list("numero",flat=True)),[2])
         self.assertEqual(list(self.filtrar(contratistas_seleccionados=[SIN_TECNICO_FILTRO],
             por_creacion=True,campo_fecha="fecha_creacion").values_list("numero",flat=True)),[2])
 

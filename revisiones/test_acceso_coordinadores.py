@@ -98,7 +98,7 @@ class AccesoCoordinadoresTests(TestCase):
         with patch('revisiones.acceso_coordinadores.identificar_coordinadores_odt', side_effect=lambda numeros: {n: self.info(n) for n in numeros}):
             response = views.contratistas_disponibles_ajax(self.request("contratistas_disponibles_ajax"))
         import json
-        self.assertEqual(set(json.loads(response.content)["contratistas"]), {"1"})
+        self.assertEqual(set(json.loads(response.content)["contratistas"]), {"1", "__SIN_TECNICO__"})
 
     def test_plantilla_compila(self):
         engines["django"].get_template("revisiones/bandeja.html")
