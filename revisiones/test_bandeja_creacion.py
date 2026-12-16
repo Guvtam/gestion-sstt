@@ -36,13 +36,13 @@ class BandejaCreacionTests(TestCase):
             c = self.contexto(creacion)
             self.assertEqual([o.numero for o in c["registros"]], [numero])
             self.assertEqual(c["total"]["cantidad"], 1)
-            self.assertEqual(c["contratistas_seleccionados"], [contratista, views.SIN_TECNICO_FILTRO] if creacion else [contratista])
+            self.assertEqual(c["contratistas_seleccionados"], [contratista, views.SIN_TECNICO_FILTRO])
             self.assertEqual(c["bandeja_url"], "bandeja_creacion" if creacion else "bandeja")
 
     def test_ajax_respeta_fecha_creacion_y_mantiene_finalizacion_por_defecto(self):
         for extra, esperado in (({"campo_fecha":"creacion"}, "Por creación"),({}, "Por finalización")):
             r = views.contratistas_disponibles_ajax(self.request(**extra))
-            self.assertEqual(json.loads(r.content)["contratistas"], [esperado, views.SIN_TECNICO_FILTRO] if extra else [esperado])
+            self.assertEqual(json.loads(r.content)["contratistas"], [esperado, views.SIN_TECNICO_FILTRO])
 
     def test_tarjetas_boton_y_formulario_en_ambas_paginas(self):
         for creacion in (True,False):
@@ -95,3 +95,20 @@ class BandejaCreacionTests(TestCase):
         with patch("revisiones.vistas.bandeja.render", side_effect=lambda r,t,c:c):
             c = views.bandeja_creacion(self.request(contratistas_filtrados="1"))
         self.assertEqual(list(c["registros"]),[])
+
+    def test_pagos_incluye_sin_contratista_por_defecto_y_permite_seleccionarlos(self):
+        ODT.objects.create(numero=3, fecha_creacion=timezone.make_aware(datetime(2026,10,24)),
+            fecha_finalizacion=timezone.make_aware(datetime(2026,10,25)),
+            tecnico='', contratista='', estado_softguard='Finalizado',
+            servicio=views.SERVICIOS_PRINCIPALES[0], valor_pago_tecnico=0)
+        c=self.contexto(False)
+        self.assertEqual({o.numero for o in c['registros']},{2,3})
+        self.assertEqual(c['total']['cantidad'],2)
+        for seleccion, esperados in (([views.SIN_TECNICO_FILTRO],{3}),(['Por finalización'],{2}),([] ,set())):
+            request=self.request(contratista=seleccion,contratistas_filtrados='1')
+            with patch('revisiones.vistas.bandeja.render',side_effect=lambda r,t,c:c), \
+                 patch('revisiones.acceso_coordinadores.identificar_coordinadores_odt',side_effect=lambda ns:{n:{'identificado':False} for n in ns}):
+                contexto=views.bandeja(request)
+            self.assertEqual({o.numero for o in contexto['registros']},esperados)
+        ajax=views.contratistas_disponibles_ajax(self.request())
+        self.assertIn(views.SIN_TECNICO_FILTRO,json.loads(ajax.content)['contratistas'])

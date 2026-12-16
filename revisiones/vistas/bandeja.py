@@ -68,7 +68,7 @@ def bandeja(request, por_creacion=False, por_instalacion=False):
         contratistas_disponibles = limitar_odts_coordinador(request, contratistas_disponibles)
 
     contratistas_disponibles = opciones_contratistas(
-        contratistas_disponibles, incluir_sin_tecnico=por_creacion
+        contratistas_disponibles, incluir_sin_tecnico=(por_creacion or not por_instalacion)
     )
 
     if not seleccion.contratistas_explicitos:
@@ -346,7 +346,7 @@ def contratistas_disponibles_ajax(request):
         registros = limitar_odts_coordinador(request, registros)
 
     contratistas = opciones_contratistas(
-        registros, incluir_sin_tecnico=(campo_fecha == "fecha_creacion")
+        registros, incluir_sin_tecnico=(campo_fecha == "fecha_creacion" or request.GET.get("alcance") != "instalacion")
     )
 
     return JsonResponse({

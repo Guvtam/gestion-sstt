@@ -33,4 +33,4 @@ class PermisosContratistasAjaxTests(TestCase):
         self.client.force_login(self.user)
         respuesta = self.client.get(self.url)
         self.assertEqual(respuesta.status_code, 200)
-        self.assertEqual(respuesta.json()["contratistas"], ["Contratista de prueba"])
+        self.assertEqual(respuesta.json()["contratistas"], ["Contratista de prueba", "__SIN_TECNICO__"])

@@ -42,7 +42,7 @@ def filtrar_tabla(registros, *, filtros, servicios_seleccionados, contratistas_s
         condicion_contratistas = Q(contratista__in=[
             nombre for nombre in contratistas_seleccionados if nombre != SIN_TECNICO_FILTRO
         ])
-        if por_creacion and SIN_TECNICO_FILTRO in contratistas_seleccionados:
+        if SIN_TECNICO_FILTRO in contratistas_seleccionados:
             condicion_contratistas |= Q(contratista="") | Q(contratista__isnull=True)
         registros = registros.filter(condicion_contratistas)
     else:

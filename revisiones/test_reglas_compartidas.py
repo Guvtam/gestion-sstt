@@ -98,7 +98,7 @@ class PreventivosConsistentesTests(TestCase):
         from . import views
         from .mantenimientos_preventivos import mantenimientos_preventivos
         req = RequestFactory().get("/", {
-            "q": "10", "estado": "", "fecha_desde": "", "fecha_hasta": "",
+            "q": "10", "numero_odt": "10", "estado": "", "fecha_desde": "", "fecha_hasta": "",
         })
         req.user = self.user
         with patch('revisiones.acceso_coordinadores.identificar_coordinadores_odt', side_effect=lambda numeros: {n: {} for n in numeros}), \
