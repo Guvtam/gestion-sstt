@@ -168,10 +168,20 @@ class SLACoordinadoresTests(TestCase):
         self.assertEqual(r.context['reporte']['total']['total'],0)
         self.assertIsNone(r.context['reporte']['total']['porcentaje_real'])
 
-    def test_sin_servicio_se_incluye_inicialmente_y_se_puede_filtrar(self):
+    def test_seleccion_inicial_usa_principales_y_permite_otro_servicio(self):
+        from .dominio.servicios import SERVICIOS_PRINCIPALES
+        from .dominio.catalogo_servicios import seleccion_visible
+        ODT.objects.filter(numero=1).update(servicio='OTRO SERVICIO')
+        r=self.get()
+        self.assertEqual(r.context['servicios_seleccionados'], seleccion_visible(r.context['opciones_servicio'], SERVICIOS_PRINCIPALES))
+        self.assertEqual(r.context['reporte']['total']['total'],6)
+        r=self.get(servicios=['OTRO SERVICIO'],servicios_filtrados='1')
+        self.assertEqual(r.context['reporte']['total']['total'],1)
+
+    def test_sin_servicio_no_es_predeterminado_pero_se_puede_filtrar(self):
         ODT.objects.filter(numero=1).update(servicio='')
         r=self.get()
-        self.assertEqual(r.context['reporte']['total']['total'],7)
+        self.assertEqual(r.context['reporte']['total']['total'],6)
         r=self.get(servicios=['__SIN_SERVICIO__'],servicios_filtrados='1')
         self.assertEqual(r.context['reporte']['total']['total'],1)
         self.assertEqual(r.context['reporte']['total']['porcentaje_real'],100)

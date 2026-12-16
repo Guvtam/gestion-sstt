@@ -8,8 +8,8 @@ class MostrarTodosMensualTests(TestCase):
     crear=base.ResumenMensualTests.crear
 
     def test_tres_modos_y_default_todos_con_importes_cantidades_y_total(self):
-        self.crear(1,monto=12345)
-        self.crear(2,monto=0)
+        self.crear(1,monto=12345,servicio='MANTENIMIENTO PREVENTIVO')
+        self.crear(2,monto=0,servicio='MANTENIMIENTO PREVENTIVO')
         self.client.force_login(self.admin)
         for medida in ('todos','monto','cantidad',None):
             with self.subTest(medida=medida):

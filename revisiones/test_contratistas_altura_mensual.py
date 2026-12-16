@@ -23,7 +23,7 @@ class AlturaContratistasPaginaTests(TestCase):
     crear=base.ResumenMensualTests.crear
 
     def test_pagina_aplica_altura_solo_a_contratistas_y_conserva_monto_cantidad(self):
-        self.crear(monto=12345)
+        self.crear(monto=12345,servicio='MANTENIMIENTO PREVENTIVO')
         self.client.force_login(self.admin)
         r=self.client.get(reverse("resumen_mensual"),{"anio":2026,"medida":"todos"})
         self.assertEqual(r.status_code,200)
