@@ -60,3 +60,9 @@ Validación de los gráficos: 864 pruebas correctas (6 nuevas de geometría, tot
 ## Navegación del detalle de ODT
 
 El detalle mantiene 50 ODT por página. Incluye los mismos enlaces numerados arriba y abajo, con página actual, anterior, siguiente y extremos. Conserva fechas, coordinador, tipo de cliente, justificación y selección múltiple de servicios; cada enlace vuelve al inicio del detalle. Cuenta y Tipo de cliente se presentan en columnas separadas. El contenedor tiene desplazamiento vertical y cabecera fija, sin limitar la altura de las otras tablas.
+
+## Cumplimiento en terreno por coordinador
+
+La sección de terreno es un subconjunto de las ODT ya filtradas. Incluye asignaciones o contratistas vinculados con etiqueta T. INTERNO, T. EXTERNO, INTERNO o EXTERNO, sin distinguir mayúsculas. No basta un nombre de coordinador, un campo vacío o una coincidencia dentro de otra palabra. Una ODT con ambas etiquetas se cuenta una vez. Se leen técnico y contratista en el mismo lote, sin consultas por fila.
+
+La tabla y los dos gráficos usan únicamente los totales del subconjunto: primero con ajuste por justificaciones y después sin ajuste. Conservan 48 horas exactas, códigos LOG/CLI/REQ/COM y exclusión de fechas inválidas del denominador. Fechas, servicios, coordinador, tipo de cliente y filtro de marcas afectan también a terreno. Los indicadores y gráficos generales permanecen calculados sobre todas las ODT seleccionadas. Una sección vacía muestra cero ODT y porcentaje indefinido (—).

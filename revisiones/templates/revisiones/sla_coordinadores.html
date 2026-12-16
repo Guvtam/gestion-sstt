@@ -45,6 +45,13 @@
     {% include "revisiones/componentes/grafico_sla_coordinadores.html" with grafico=reporte.graficos.tipo_ajustado only %}
     {% include "revisiones/componentes/grafico_sla_coordinadores.html" with grafico=reporte.graficos.tipo_real only %}
   </section>
+  <section class="sla-panel" id="sla-terreno">
+    <h2>Cumplimiento en terreno por coordinador</h2>
+    <p class="sla-nota">ODT con técnico interno o externo en la asignación o en su contratista vinculado. Se aplican los mismos filtros de la página. {{ reporte.terreno.total.total|clp }} ODT en terreno; {{ reporte.terreno.total.evaluables|clp }} evaluables. El ajuste incorpora las atrasadas con LOG, CLI, REQ o COM, sin cambiar el total.</p>
+    {% include "revisiones/componentes/tabla_sla_coordinadores.html" with filas=reporte.terreno.coordinadores total=reporte.terreno.total nombre_total="Total en terreno" only %}
+    {% include "revisiones/componentes/grafico_sla_coordinadores.html" with grafico=reporte.graficos.terreno_ajustado only %}
+    {% include "revisiones/componentes/grafico_sla_coordinadores.html" with grafico=reporte.graficos.terreno_real only %}
+  </section>
   <section class="sla-panel">
     <h2>Motivos de justificación</h2><p class="sla-nota">Una ODT puede contener varios códigos. Los motivos pueden superponerse; cada ODT cuenta una sola vez en el cumplimiento ajustado.</p>
     <div class="sla-motivos">{% for motivo in reporte.motivos %}<article><b>{{ motivo.codigo }} · {{ motivo.nombre }}</b><strong>{{ motivo.fuera|clp }}</strong><span>ODT fuera de plazo justificadas</span><small>{{ motivo.total|clp }} ODT con esta marca en total</small></article>{% endfor %}</div>

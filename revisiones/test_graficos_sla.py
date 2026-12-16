@@ -84,9 +84,9 @@ class GraficosSLAPaginaTests(TestCase):
         with patch('revisiones.vistas.sla_coordinadores.coordinadores_en_peticion',side_effect=lambda req,ns:self.resolver(ns)):
             r=self.client.get(reverse('sla_coordinadores'),{'desde':'2026-11-01','hasta':'2026-11-20'})
         self.assertEqual(r.status_code,200)
-        self.assertContains(r,'<figure class="sla-cc"',count=4)
-        self.assertContains(r,'<svg class="sla-cc-svg"',count=4)
-        self.assertContains(r,'tabla de datos del gráfico',count=4)
+        self.assertContains(r,'<figure class="sla-cc"',count=6)
+        self.assertContains(r,'<svg class="sla-cc-svg"',count=6)
+        self.assertContains(r,'tabla de datos del gráfico',count=6)
         self.assertEqual(r.context['reporte']['total']['porcentaje_real'],40)
         self.assertEqual(r.context['reporte']['total']['porcentaje_ajustado'],80)
         g=r.context['reporte']['graficos']
