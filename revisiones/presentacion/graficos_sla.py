@@ -85,9 +85,18 @@ def grafico_sla(filas, total, *, ajustado, identificador, titulo):
 
 
 def graficos_reporte(reporte):
-    return {clave: grafico_sla(reporte[origen],reporte['total'],ajustado=ajustado,identificador=clave,titulo=titulo)
+    graficos = {clave: grafico_sla(reporte[origen],reporte['total'],ajustado=ajustado,identificador=clave,titulo=titulo)
             for clave,origen,ajustado,titulo in (
                 ('coord_ajustado','coordinadores',True,'Por coordinador · con justificaciones'),
                 ('coord_real','coordinadores',False,'Por coordinador · sin ajuste por justificaciones'),
                 ('tipo_ajustado','tipos',True,'B2B vs B2C · con justificaciones'),
                 ('tipo_real','tipos',False,'B2B vs B2C · sin ajuste por justificaciones'))}
+
+    if 'terreno' in reporte:
+        terreno = reporte['terreno']
+        for clave, ajustado, titulo in (
+                ('terreno_ajustado', True, 'En terreno por coordinador · con justificaciones'),
+                ('terreno_real', False, 'En terreno por coordinador · sin ajuste por justificaciones')):
+            graficos[clave] = grafico_sla(terreno['coordinadores'], terreno['total'],
+                ajustado=ajustado, identificador=clave, titulo=titulo)
+    return graficos
