@@ -1,2 +1,27 @@
-<div class="sla-leyenda"><span><i class="sla-real"></i>SLA real</span><span><i class="sla-ajustado"></i>SLA ajustado</span></div>
-<div class="sla-grafico">{% for f in filas %}<div class="sla-barra-fila"><strong>{{ f.nombre }}</strong><div class="sla-barras"><div class="sla-barra-linea"><span>Real</span><div class="sla-pista"><div class="sla-real" style="width:{% if f.evaluables %}{% widthratio f.cumple f.evaluables 100 %}{% else %}0{% endif %}%"></div></div><b>{% if f.porcentaje_real != None %}{{ f.porcentaje_real|floatformat:2 }}%{% else %}—{% endif %}</b></div><div class="sla-barra-linea"><span>Ajustado</span><div class="sla-pista"><div class="sla-ajustado" style="width:{% if f.evaluables %}{% widthratio f.cumple_ajustado f.evaluables 100 %}{% else %}0{% endif %}%"></div></div><b>{% if f.porcentaje_ajustado != None %}{{ f.porcentaje_ajustado|floatformat:2 }}%{% else %}—{% endif %}</b></div></div></div>{% endfor %}</div>
+{% load formato_sstt %}
+<figure class="sla-cc" aria-labelledby="titulo-{{ grafico.id }}">
+  <figcaption id="titulo-{{ grafico.id }}">{{ grafico.titulo }}</figcaption>
+  <div class="sla-cc-scroll" tabindex="0" role="region" aria-label="Gráfico y tabla: {{ grafico.titulo }}">
+    <div class="sla-cc-lienzo" style="min-width:{{ grafico.minimo }}px">
+      <svg class="sla-cc-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {{ grafico.ancho }} {{ grafico.alto }}" aria-hidden="true" focusable="false" font-family="sans-serif">
+        <rect x="{{ grafico.plot_x }}" y="{{ grafico.plot_y }}" width="{{ grafico.plot_ancho }}" height="{{ grafico.plot_alto }}" fill="#fff"/>
+        <text font-family="Arial" x="17" y="188" transform="rotate(-90 17 188)" text-anchor="middle" font-size="11" fill="#4b5560">CANTIDAD DE ODT</text>
+        {% for tick in grafico.eje %}<line x1="{{ grafico.plot_x }}" x2="{{ grafico.ancho }}" y1="{{ tick.y }}" y2="{{ tick.y }}" stroke="#dce1e5" stroke-width="1"/><text font-family="Arial" x="88" y="{{ tick.etiqueta_y }}" text-anchor="end" font-size="11" fill="#64707c">{{ tick.valor }}</text>{% endfor %}
+        {% for grupo in grafico.grupos %}<g><title>{{ grupo.nombre }}: cumple {{ grupo.cumple }}, no cumple {{ grupo.no_cumple }}, total evaluable {{ grupo.total }}, cumplimiento {{ grupo.porcentaje_texto }}</title>
+          {% if grupo.porcentaje != None %}<line x1="{{ grupo.x }}" x2="{{ grupo.x }}" y1="40" y2="{{ grupo.linea_fin }}" stroke="#b7adc7" stroke-width="1"/>{% endif %}
+          <text font-family="Arial" x="{{ grupo.x }}" y="29" text-anchor="middle" font-size="14" font-weight="600" fill="#77598e">{{ grupo.porcentaje_texto }}</text>
+          {% for barra in grupo.barras %}{% if barra.valor %}<polygon points="{{ barra.tapa }}" fill="{{ barra.color }}" opacity=".75"/><polygon points="{{ barra.costado }}" fill="{{ barra.lado }}"/><rect x="{{ barra.x }}" y="{{ barra.y }}" width="{{ barra.ancho }}" height="{{ barra.alto }}" fill="{{ barra.color }}"/>{% endif %}<text font-family="Arial" x="{{ barra.etiqueta_x }}" y="{{ barra.etiqueta_y }}" text-anchor="middle" font-size="12" font-weight="600" fill="#38424b">{{ barra.texto }}</text>{% endfor %}
+        </g>{% endfor %}
+        <rect x="0" y="{{ grafico.tabla_y }}" width="{{ grafico.ancho }}" height="{{ grafico.tabla_alto }}" fill="#fff" stroke="#d9dfe5"/>
+        <rect x="0" y="{{ grafico.tabla_y }}" width="{{ grafico.ancho }}" height="{{ grafico.cabecera_alto }}" fill="#f6f7f9"/>
+        <rect x="{{ grafico.total_x }}" y="{{ grafico.tabla_y }}" width="{{ grafico.columna_ancho }}" height="{{ grafico.tabla_alto }}" fill="#f1f4f8" opacity=".7"/>
+        {% for x in grafico.columnas %}<line x1="{{ x }}" x2="{{ x }}" y1="{{ grafico.tabla_y }}" y2="{{ grafico.lineas_tabla.4 }}" stroke="#d9dfe5"/>{% endfor %}
+        {% for y in grafico.lineas_tabla %}<line x1="0" x2="{{ grafico.ancho }}" y1="{{ y }}" y2="{{ y }}" stroke="#d9dfe5"/>{% endfor %}
+        {% for grupo in grafico.grupos %}<text font-family="Arial" x="{{ grupo.x }}" text-anchor="middle" font-size="11" font-weight="600" fill="#394653">{% for linea in grupo.nombre_lineas %}<tspan x="{{ grupo.x }}" y="{{ linea.y }}">{{ linea.texto }}</tspan>{% endfor %}</text>{% endfor %}
+        {% for fila in grafico.filas_tabla %}<rect x="7" y="{{ fila.marca_y }}" width="8" height="8" fill="{{ fila.color }}"/><text font-family="Arial" x="21" y="{{ fila.y }}" font-size="9.5" fill="#4a5662">{{ fila.nombre }}</text>{% for celda in fila.celdas %}<text font-family="Arial" x="{{ celda.x }}" y="{{ fila.y }}" text-anchor="middle" font-size="11" fill="#394653">{{ celda.texto }}</text>{% endfor %}{% endfor %}
+      </svg>
+    </div>
+  </div>
+  <p class="sla-cc-nota">Total = ODT evaluables con fechas válidas. {% if grafico.revisar %}{{ grafico.revisar|clp }} ODT por revisar se muestran aparte y no entran en estos porcentajes.{% endif %}</p>
+  <table class="sla-cc-accesible"><caption>{{ grafico.titulo }} · tabla de datos del gráfico</caption><thead><tr><th scope="col">Coordinador / tipo</th><th scope="col">Cumple</th><th scope="col">No cumple</th><th scope="col">Total evaluable</th><th scope="col">% Cumplimiento</th></tr></thead><tbody>{% for grupo in grafico.grupos %}<tr><th scope="row">{{ grupo.nombre }}</th><td>{{ grupo.cumple }}</td><td>{{ grupo.no_cumple }}</td><td>{{ grupo.total }}</td><td>{{ grupo.porcentaje_texto }}</td></tr>{% endfor %}</tbody></table>
+</figure>

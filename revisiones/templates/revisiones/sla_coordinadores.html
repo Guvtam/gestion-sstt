@@ -3,7 +3,7 @@
 {% block titulo %}Cumplimiento SLA por coordinador · SSTT{% endblock %}
 {% block titulo_encabezado %}Cumplimiento SLA por coordinador{% endblock %}
 {% block subtitulo %}Comparación real y ajustada por justificaciones · B2B y B2C{% endblock %}
-{% block estilos %}<link rel="stylesheet" href="{% static 'revisiones/sla_coordinadores.css' %}?v=1">{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'revisiones/sla_coordinadores.css' %}?v=columnas-1">{% endblock %}
 {% block contenido %}
 <main class="sla-main">
   <section class="sla-panel">
@@ -36,12 +36,14 @@
   <section class="sla-panel">
     <h2>Cumplimiento por coordinador</h2><p class="sla-nota">Dos evaluaciones de las mismas ODT. El ajuste por justificación no cambia las fechas originales.</p>
     {% include "revisiones/componentes/tabla_sla_coordinadores.html" with filas=reporte.coordinadores total=reporte.total nombre_total="Total general" only %}
-    {% include "revisiones/componentes/grafico_sla_coordinadores.html" with filas=reporte.coordinadores only %}
+    {% include "revisiones/componentes/grafico_sla_coordinadores.html" with grafico=reporte.graficos.coord_ajustado only %}
+    {% include "revisiones/componentes/grafico_sla_coordinadores.html" with grafico=reporte.graficos.coord_real only %}
   </section>
   <section class="sla-panel">
     <h2>B2B y B2C · con y sin justificaciones</h2>
     {% include "revisiones/componentes/tabla_sla_coordinadores.html" with filas=reporte.tipos total=reporte.total nombre_total="Total general" only %}
-    {% include "revisiones/componentes/grafico_sla_coordinadores.html" with filas=reporte.tipos only %}
+    {% include "revisiones/componentes/grafico_sla_coordinadores.html" with grafico=reporte.graficos.tipo_ajustado only %}
+    {% include "revisiones/componentes/grafico_sla_coordinadores.html" with grafico=reporte.graficos.tipo_real only %}
   </section>
   <section class="sla-panel">
     <h2>Motivos de justificación</h2><p class="sla-nota">Una ODT puede contener varios códigos. Los motivos pueden superponerse; cada ODT cuenta una sola vez en el cumplimiento ajustado.</p>
