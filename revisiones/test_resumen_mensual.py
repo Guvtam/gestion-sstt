@@ -136,8 +136,8 @@ class ResumenMensualTests(TestCase):
         self.assertTrue(all(c["sql"].lstrip().upper().startswith("SELECT") for c in consultas))
 
     def test_pagina_renderiza_tablas_filtros_y_menu(self):
-        self.crear()
-        self.crear(2, interno=True, facturar=False)
+        self.crear(servicio="MANTENIMIENTO PREVENTIVO")
+        self.crear(2, interno=True, facturar=False, servicio="MANTENIMIENTO PREVENTIVO")
         self.client.force_login(self.admin)
         r = self.client.get(reverse("resumen_mensual"), {"anio": 2026, "medida": "cantidad"})
         self.assertEqual(r.status_code, 200)

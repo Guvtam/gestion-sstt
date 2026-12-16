@@ -6,6 +6,7 @@ from django.db.models.functions import Coalesce, NullIf, Trim
 from django.utils import timezone
 from ..dominio.resumen_mensual import MESES, clave_servicio, es_tecnico_interno, matriz_mensual
 from ..facturacion_models import FacturacionODT
+from ..dominio.servicios import SERVICIOS_PRINCIPALES
 from ..models import ODT
 from .clientes_resumen_mensual import filtrar_cliente, coincide_servicio_cliente
 
@@ -47,7 +48,7 @@ def anios_disponibles():
     return sorted((v for v in valores if v is not None), reverse=True)
 
 
-def consultar_resumen(anio, *, vision="periodo", medida="cantidad", servicio="", cliente="", servicios=None):
+def consultar_resumen(anio, *, vision="periodo", medida="cantidad", servicio="", cliente="", servicios=None, predeterminados=False):
     medida = "monto" if medida == "todos" else medida
     base_historial = filtrar_cliente(FacturacionODT.objects.all(), cliente, historico=True)
     historial = _agrupar(base_historial,
@@ -72,6 +73,9 @@ def consultar_resumen(anio, *, vision="periodo", medida="cantidad", servicio="",
         clave = clave_servicio(r["servicio_reporte"]) or SIN_SERVICIO
         opciones.setdefault(clave, " ".join(str(r["servicio_reporte"] or "").split()) or "Sin servicio")
     valores = servicios if servicios is not None else ([servicio] if servicio else None)
+    if valores is None and predeterminados:
+        principales = {clave_servicio(s) for s in SERVICIOS_PRINCIPALES}
+        valores = [s for s in opciones if s in principales]
     seleccion = (None if valores is None else {
         clave_servicio(valor) if valor != SIN_SERVICIO else valor for valor in valores
     })

@@ -13,6 +13,7 @@ from ..consultas.carga_coordinadores import filtrar_periodo_finalizacion
 from ..consultas.servicios import filtrar_servicios_equivalentes
 from ..consultas.sla_coordinadores import consultar_sla
 from ..dominio.catalogo_servicios import seleccion_visible
+from ..dominio.servicios import SERVICIOS_PRINCIPALES
 from ..models import ODT
 from ..presentacion.graficos_sla import graficos_reporte
 
@@ -38,7 +39,7 @@ def sla_coordinadores(request):
     if justificacion not in ('','con','sin'):
         errores.append('Selecciona un filtro de justificación válido.')
     opciones_servicio = servicios_disponibles() + ["__SIN_SERVICIO__"]
-    seleccion = (request.GET.getlist('servicios') if 'servicios_filtrados' in request.GET or 'servicios' in request.GET else opciones_servicio)
+    seleccion = (request.GET.getlist('servicios') if 'servicios_filtrados' in request.GET or 'servicios' in request.GET else SERVICIOS_PRINCIPALES)
     seleccionados = seleccion_visible(opciones_servicio,seleccion)
     if seleccion:
         registros = filtrar_servicios_equivalentes(registros,["" if s == "__SIN_SERVICIO__" else s for s in seleccion])

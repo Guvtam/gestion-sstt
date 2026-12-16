@@ -29,6 +29,20 @@ class ServiciosMultiplesMensualTests(TestCase):
         self.assertEqual(len(d['opciones_servicio']),3)
         self.assertEqual(d['servicios_seleccionados'],['SERVICIO A','SERVICIO B'])
 
+    def test_predeterminados_comparten_catalogo_principal_y_normalizacion(self):
+        from .dominio.servicios import SERVICIOS_PRINCIPALES
+        from .dominio.resumen_mensual import clave_servicio
+        for n, servicio in enumerate(SERVICIOS_PRINCIPALES, 10):
+            self.crear(n, servicio=servicio.lower(), monto=10)
+        self.crear(30, servicio='MANTENIMIENTO NUEVA INSTALACION', monto=900)
+        r=self.client.get(reverse('resumen_mensual'), {'anio':2026})
+        self.assertFalse(r.context['errores'])
+        self.assertEqual(set(r.context['servicios_seleccionados']), {clave_servicio(s) for s in SERVICIOS_PRINCIPALES})
+        self.assertEqual(r.context['reporte']['cantidad_facturada'],7)
+        self.assertEqual(r.context['reporte']['monto_facturado'],70)
+        r=self.client.get(reverse('resumen_mensual'), {'anio':2026, 'servicios':['MANTENIMIENTO NUEVA INSTALACION']})
+        self.assertEqual(r.context['reporte']['monto_facturado'],900)
+
     def test_vacio_explicito_no_se_convierte_en_todos(self):
         r=self.client.get(reverse('resumen_mensual'),{'anio':2026,'servicios_filtrados':'1'})
         self.assertEqual(r.status_code,200)
@@ -37,10 +51,10 @@ class ServiciosMultiplesMensualTests(TestCase):
         self.assertEqual(r.context['servicios_seleccionados'],[])
         self.assertEqual(len(r.context['reporte']['opciones_servicio']),3)
 
-    def test_inicial_todos_y_enlace_anterior_de_servicio_siguen_funcionando(self):
+    def test_inicial_principales_y_enlace_anterior_de_servicio_siguen_funcionando(self):
         r=self.client.get(reverse('resumen_mensual'),{'anio':2026})
-        self.assertEqual(len(r.context['servicios_seleccionados']),3)
-        self.assertEqual(r.context['reporte']['cantidad_facturada'],3)
+        self.assertEqual(r.context['servicios_seleccionados'],[])
+        self.assertEqual(r.context['reporte']['cantidad_facturada'],0)
         r=self.client.get(reverse('resumen_mensual'),{'anio':2026,'servicio':'SERVICIO A'})
         self.assertEqual(r.context['reporte']['monto_facturado'],100)
         self.assertEqual(r.context['servicios_seleccionados'],['SERVICIO A'])

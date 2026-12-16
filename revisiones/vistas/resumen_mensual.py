@@ -35,7 +35,7 @@ def resumen_mensual(request):
         errores.append("Selecciona un cliente o segmento válido.")
     servicio = request.GET.get("servicio", "").strip()
     servicios = (request.GET.getlist("servicios") if "servicios_filtrados" in request.GET or "servicios" in request.GET else None)
-    datos = consultar_resumen(anio, vision=vision, medida=medida, servicio=servicio, cliente=cliente, servicios=servicios) if not errores else None
+    datos = consultar_resumen(anio, vision=vision, medida=medida, servicio=servicio, cliente=cliente, servicios=servicios, predeterminados=True) if not errores else None
     seleccionados = datos["servicios_seleccionados"] if datos is not None else []
     if datos is not None and set(seleccionados) - dict(datos["opciones_servicio"]).keys():
         errores.append("Algún servicio seleccionado no tiene registros en este año, cliente y visión.")
