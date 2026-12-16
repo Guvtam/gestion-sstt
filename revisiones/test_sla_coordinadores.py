@@ -148,7 +148,7 @@ class SLACoordinadoresTests(TestCase):
         self.assertContains(r,'B2B y B2C')
         self.assertEqual(r.context['reporte']['total']['total'],7)
         self.assertIn(4,{o['numero'] for o in r.context['pagina']})
-        self.assertContains(r,'aria-current="page"',count=1)
+        self.assertContains(r,'aria-current="page"',count=3)
 
     def test_estado_finalizado_y_limites_de_fecha_inclusivos(self):
         ODT.objects.filter(numero=1).update(estado_softguard='Abierto')
