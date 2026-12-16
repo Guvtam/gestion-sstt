@@ -19,3 +19,12 @@
 .sla-etiqueta{display:inline-block;background:#fff0df;color:#874000;border-radius:5px;padding:4px 6px;font-size:10px;margin:0 3px 3px 0}.sla-bien{background:#e7f3e9;color:#245f37}.sla-fuera{background:#fcebea;color:#8d302b}.sla-paginacion{display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-top:16px;font-size:12px}
 @media(max-width:850px){.sla-kpis{grid-template-columns:repeat(2,1fr)}.sla-motivos{grid-template-columns:repeat(2,1fr)}.sla-barra-fila{grid-template-columns:1fr;gap:8px}.sla-main{padding:0 12px}.sla-panel{padding:16px}}
 @media(max-width:500px){.sla-kpis,.sla-motivos{grid-template-columns:1fr}.sla-filtros>div{min-width:0;width:100%;max-width:none}.sla-barra-linea{grid-template-columns:55px 1fr 60px}}
+
+/* Columnas agrupadas y tabla inferior, siguiendo el formato de los gráficos del Excel. */
+.sla-cc{margin:28px 0 12px;padding-top:22px;border-top:1px solid #e1e6eb}
+.sla-cc figcaption{text-align:center;font-size:18px;font-weight:600;color:#394653;margin-bottom:14px}
+.sla-cc-scroll{overflow-x:auto;overflow-y:hidden;max-width:100%;padding:0 0 5px}
+.sla-cc-svg{display:block;width:100%;height:auto}
+.sla-cc-nota{font-size:11px;line-height:1.6;color:#6b7885;text-align:center;margin:8px 0}
+.sla-cc-accesible{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:600px){.sla-cc figcaption{font-size:16px;text-align:left}}

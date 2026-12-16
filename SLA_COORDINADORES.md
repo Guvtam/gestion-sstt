@@ -37,7 +37,7 @@ Ejecutar una línea a la vez. Si un paso falla, detenerse y revisar el mensaje. 
 cd /home/tamara/gestion-sstt-prueba
 sudo systemctl stop sstt-prueba
 git restore -- ':(glob)**/__pycache__/*.pyc'
-git fetch origin mejora/sla-coordinadores-justificaciones
+git fetch origin mejora/graficos-sla-columnas
 git switch --detach FETCH_HEAD
 .venv/bin/python manage.py check --settings=config.settings_prueba
 .venv/bin/python manage.py collectstatic --noinput --settings=config.settings_prueba
@@ -48,3 +48,11 @@ sudo systemctl start sstt-prueba
 Abrir `https://sstt-pruebas.odts.win/sla-coordinadores/` con una cuenta administradora/supervisora y Ctrl+F5. Seleccionar un período con datos. Verificar al menos una ODT de cada caso: cumple 48 h, tardía LOG, tardía sin código, fecha inválida y sin coordinador. Comparar los porcentajes reales y ajustados por coordinador y por cuenta B2B/B2C. Mantener desactivada la sincronización automática de la Raspberry.
 
 No copiar la base de pruebas a Windows. Este cambio no actualiza el servidor Windows.
+
+## Formato de gráficos de columnas
+
+Se mantienen las reglas y filtros. Los gráficos por coordinador y B2B/B2C muestran dos versiones: con justificaciones (ajustado) y sin ajuste (real). Cada gráfico conserva el formato de la referencia: columnas agrupadas Cumple (azul), No cumple (rojo), Total (verde), porcentaje en violeta y tabla de datos inferior, incluyendo TOTAL. Los gráficos son SVG locales, sin librerías externas ni consultas adicionales.
+
+Total en el gráfico es el total evaluable: coincide con Cumple + No cumple. Las ODT con fechas inválidas siguen en Revisar en las tablas principales y fuera de los porcentajes. No se representan porcentajes sin denominador como cero: se muestra —. El total usa los conteos globales y su porcentaje ponderado existente. La escala se adapta al volumen, con base cero común por gráfico. Los nombres y valores se presentan como texto escapado; se ofrece tabla accesible para lectores de pantalla. En pantallas estrechas el gráfico puede desplazarse para conservar la lectura.
+
+Validación de los gráficos: 864 pruebas correctas (6 nuevas de geometría, totales, SVG y página). Se revisó una renderización SVG con datos de muestra de la referencia, comprobando colores, alineación, etiquetas y total ponderado. No se incorporan dependencias nuevas al servidor ni se cambian las consultas de datos.

@@ -14,6 +14,7 @@ from ..consultas.servicios import filtrar_servicios_equivalentes
 from ..consultas.sla_coordinadores import consultar_sla
 from ..dominio.catalogo_servicios import seleccion_visible
 from ..models import ODT
+from ..presentacion.graficos_sla import graficos_reporte
 
 
 @login_required
@@ -52,6 +53,8 @@ def sla_coordinadores(request):
         except CoordinadoresNoDisponibles:
             errores.append('No se pudo verificar el coordinador de todas las ODT. Los resultados no están disponibles; intenta nuevamente.')
             estado = 503
+    if reporte is not None:
+        reporte["graficos"] = graficos_reporte(reporte)
     pagina = Paginator(reporte['detalle'] if reporte else [],50).get_page(request.GET.get('page'))
     consulta = request.GET.copy()
     consulta.pop('page',None)
